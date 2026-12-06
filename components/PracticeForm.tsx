@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { createPracticeLog } from '@/app/(learner)/practice/actions';
 import { FormMessage } from '@/components/FormMessage';
 import { Metronome } from '@/components/Metronome';
@@ -8,8 +8,11 @@ import { timerActions } from '@/components/practice/PracticeSession';
 import { useStageFullscreen } from '@/components/practice/useStageFullscreen';
 import { PracticeFields, type LessonOption } from '@/components/PracticeFields';
 import { PracticeTimer } from '@/components/PracticeTimer';
-import { keepValuesSubmit } from '@/components/useKeepValuesSubmit';
+import { ConfirmSave } from '@/components/practice/ConfirmSave';
 import type { ActionState } from '@/lib/action-state';
+
+/** Fields the learner types or picks (the date is pre-filled with today, so it is left out). */
+const FILLABLE = ['topic', 'minutes', 'activity', 'feeling', 'note', 'lessonId'] as const;
 
 export function PracticeForm({ today, lessons, week }: { today: string; lessons: LessonOption[]; week: React.ReactNode }) {
   const initial: ActionState = { ok: false };
@@ -18,12 +21,22 @@ export function PracticeForm({ today, lessons, week }: { today: string; lessons:
   // Remount the fields when a save succeeds, in the same render that receives the new state
   // (no automatic form reset any more, and the fields must pick up the cleared defaults).
   const [seen, setSeen] = useState(state);
+  // The save button stays grey (disabled) until the learner has entered something; the date is pre-filled so it does not count.
+  const [empty, setEmpty] = useState(true);
   if (seen !== state) {
     setSeen(state);
     if (state.ok) setSaves((n) => n + 1);
+    setEmpty(state.ok || !FILLABLE.some((k) => (state.values?.[k] ?? '').trim() !== ''));
+  }
+  function checkEmpty(form: HTMLFormElement) {
+    const data = new FormData(form);
+    setEmpty(!FILLABLE.some((k) => String(data.get(k) ?? '').trim() !== ''));
   }
   const { ref: stageRef, full, enter, exit } = useStageFullscreen<HTMLDivElement>();
   const formRef = useRef<HTMLFormElement>(null);
+  const saveRef = useRef<HTMLButtonElement>(null);
+  /** The form data waiting in the confirm dialog (null: no dialog). */
+  const [confirming, setConfirming] = useState<FormData | null>(null);
   // A saved session clears a paused timer so the next round starts at 00:00 (a running timer is left alone).
   useEffect(() => {
     if (state.ok) timerActions.resetIfPaused();
@@ -36,6 +49,7 @@ export function PracticeForm({ today, lessons, week }: { today: string; lessons:
     const input = form?.elements.namedItem('minutes');
     if (!(input instanceof HTMLInputElement)) return;
     input.value = String(minutes);
+    setEmpty(false);
     input.classList.remove('flash');
     void input.offsetWidth; // restart the highlight animation
     input.classList.add('flash');
@@ -72,7 +86,14 @@ export function PracticeForm({ today, lessons, week }: { today: string; lessons:
       <section className="sheet" aria-labelledby="form-title">
         <h2 id="form-title">จดบันทึกรอบนี้</h2>
         <p className="hint">กด “จบรอบ แล้วจดบันทึก” เวลาจะถูกกรอกให้ แก้ได้ถ้าไม่ตรง</p>
-        <form ref={formRef} onSubmit={keepValuesSubmit(action)}>
+        <form
+          ref={formRef}
+          onSubmit={(e) => {
+            // ask first: the confirm dialog sends the form data on "ยืนยันบันทึก"
+            e.preventDefault();
+            setConfirming(new FormData(e.currentTarget));
+          }}
+          onInput={(e) => checkEmpty(e.currentTarget)} onChange={(e) => checkEmpty(e.currentTarget)}>
           <PracticeFields
             // No automatic form reset any more: remount to clear the fields after a successful save.
             key={saves}
@@ -91,10 +112,19 @@ export function PracticeForm({ today, lessons, week }: { today: string; lessons:
             }}
           />
           <FormMessage state={state} />
-          <button type="submit" className="btn btn-amber save-btn" disabled={pending}>
+          <button ref={saveRef} type="submit" className="btn btn-amber save-btn" disabled={pending || empty}>
             {pending ? 'กำลังบันทึก…' : 'บันทึกการซ้อม'}
           </button>
         </form>
+        {confirming ? (
+          <ConfirmSave
+            onConfirm={() => startTransition(() => action(confirming))}
+            onClose={() => {
+              setConfirming(null);
+              saveRef.current?.focus();
+            }}
+          />
+        ) : null}
       </section>
     </>
   );

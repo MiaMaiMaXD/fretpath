@@ -1,45 +1,52 @@
 import Link from 'next/link';
+import { PracticeTable } from '@/components/practice/PracticeTable';
 import type { PracticeLog } from '@/lib/data/practice';
-import { activityLabel, feelingLabel, practiceDayLabel, practiceTitle } from '@/lib/practice-activities';
 
-/** Sidebar on /practice: the five latest sessions at a glance; managing them happens on /practice/history. */
-export function RecentPractice({ logs, today, total }: { logs: PracticeLog[]; today: string; total: number }) {
+/**
+ * Below the log sheet on /practice: the five latest sessions, drawn like the dashboard's
+ * "ประวัติการฝึกซ้อมล่าสุด" card (2026-12-06). Read-only; editing happens on /practice/history.
+ */
+export function RecentPractice({
+  logs,
+  today,
+  totals,
+  lessonNo,
+}: {
+  logs: PracticeLog[];
+  today: string;
+  totals: { sessions: number; minutes: number };
+  lessonNo: Record<string, number>;
+}) {
   return (
-    <aside className="recent" aria-labelledby="recent-title">
-      <h2 id="recent-title">ซ้อมล่าสุด</h2>
+    <section className="recent" aria-labelledby="recent-title">
+      <div className="card-head">
+        <div>
+          <h2 id="recent-title">ประวัติการฝึกซ้อมล่าสุด</h2>
+          <p className="card-sub">รายการบันทึกการซ้อมของคุณ</p>
+        </div>
+        {totals.sessions > 0 ? (
+          <Link href="/practice/history" className="see-all">
+            ดูทั้งหมด
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+        ) : null}
+      </div>
       {logs.length === 0 ? (
         <p className="recent-empty" data-testid="practice-empty">
           ยังไม่มีบันทึก
         </p>
       ) : (
-        <ul>
-          {logs.map((l) => {
-            const feeling = feelingLabel(l.feeling);
-            return (
-              <li key={l.id}>
-                <time dateTime={l.practicedOn} className="r-date">
-                  {practiceDayLabel(l.practicedOn, today, false)}
-                </time>
-                <div className="r-body">
-                  <h3>{practiceTitle(l)}</h3>
-                  <p className="r-meta">
-                    <span className="r-cat">{activityLabel(l.activity)}</span>
-                    {feeling ? <span className={`feel tone-${l.feeling}`}>{feeling}</span> : null}
-                  </p>
-                </div>
-                <p className="r-mins">
-                  <b>{l.minutes}</b> นาที
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+        <PracticeTable
+          logs={logs}
+          labelledBy="recent-title"
+          minutesHead={`เวลา (รวม ${totals.minutes} นาที)`}
+          today={today}
+          lessonNo={lessonNo}
+          actions={false}
+        />
       )}
-      {total > 0 ? (
-        <Link href="/practice/history" className="r-all">
-          ดูประวัติทั้งหมด ค้นหา และแก้ไข ({total} ครั้ง)
-        </Link>
-      ) : null}
-    </aside>
+    </section>
   );
 }
