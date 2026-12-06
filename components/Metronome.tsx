@@ -1,17 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { MetronomeInfo, TEMPO_GUIDE } from '@/components/practice/MetronomeInfo';
 import { useMetronome } from '@/components/practice/PracticeSession';
 import { BEATS_PER_BAR, MAX_BPM, MIN_BPM } from '@/lib/audio/metronome';
 
 const STEP = 5;
 
-const TEMPOS = [
-  { bpm: 60, label: 'ช้า' },
-  { bpm: 80, label: 'ฝึกเปลี่ยนคอร์ด' },
-  { bpm: 100, label: 'ปานกลาง' },
-  { bpm: 120, label: 'เพลงเร็ว' },
-];
+const TEMPOS = TEMPO_GUIDE.map((t) => ({ bpm: t.bpm, label: t.name }));
 
 /** Stage metronome on /practice; the engine lives in PracticeSessionProvider so it keeps clicking across pages. */
 export function Metronome() {
@@ -19,6 +15,8 @@ export function Metronome() {
   const [draft, setDraft] = useState(String(bpm));
   // keep the text box in step when the tempo changes elsewhere (buttons, slider, mini player)
   const [shown, setShown] = useState(bpm);
+  const [info, setInfo] = useState(false);
+  const infoRef = useRef<HTMLButtonElement>(null);
   if (shown !== bpm) {
     setShown(bpm);
     setDraft(String(bpm));
@@ -31,7 +29,24 @@ export function Metronome() {
   return (
     <section aria-label="เมโทรนอม" className={`stage-metro${running ? ' is-running' : ''}`}>
       <div className="metro-top">
-        <p className="kicker">เมโทรนอม</p>
+        <div className="metro-title">
+          <p className="kicker">เมโทรนอม</p>
+          <button
+            ref={infoRef}
+            type="button"
+            className="metro-info-btn"
+            aria-label="วิธีใช้เมโทรนอม"
+            aria-haspopup="dialog"
+            aria-expanded={info}
+            onClick={() => setInfo(true)}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M12 11v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="12" cy="7.6" r="1.2" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
         {running ? (
           <button type="button" className="metro-toggle on" onClick={stop}>
             หยุดเสียงเคาะ
@@ -98,6 +113,17 @@ export function Metronome() {
         ))}
       </div>
       {!supported ? <p role="status" className="no-audio">เบราว์เซอร์นี้เล่นเสียงไม่ได้</p> : null}
+      {info ? (
+        <MetronomeInfo
+          bpm={bpm}
+          step={STEP}
+          onPick={commit}
+          onClose={() => {
+            setInfo(false);
+            infoRef.current?.focus();
+          }}
+        />
+      ) : null}
     </section>
   );
 }

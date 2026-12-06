@@ -225,3 +225,36 @@
 .fp-prac .save-confirm-actions .ok:hover { background: #b45309; }
 .fp-prac .save-confirm-actions .cancel { background: #64748b; }
 .fp-prac .save-confirm-actions .cancel:hover { background: #475569; }
+
+/* ---------------------------------------------------------------- metronome "i" help (2026-12-06) */
+.fp-prac .metro-title { display: flex; align-items: center; gap: 8px; }
+.fp-prac .metro-info-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #facc15; }
+.fp-prac .metro-info-btn:hover { background: rgba(250, 204, 21, .14); }
+.fp-prac .metro-info-btn:focus-visible { outline: 3px solid #facc15; outline-offset: 0; }
+.fp-prac .metro-info { margin: auto; width: min(620px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow: auto; border: 0; border-radius: 16px; padding: 22px 24px 24px; background: #fff; color: var(--ink); line-height: 1.6; box-shadow: 0 16px 40px rgba(15, 23, 42, .35); }
+.fp-prac .metro-info::backdrop { background: rgba(15, 23, 42, .6); }
+.fp-prac .mi-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.fp-prac .metro-info h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.fp-prac .mi-close { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); }
+.fp-prac .mi-close:hover { background: var(--tint); color: var(--ink); }
+.fp-prac .metro-info section { padding: 12px 0; border-top: 1px solid var(--line); }
+.fp-prac .metro-info h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: #b45309; }
+.fp-prac .metro-info p { margin: 0; font-size: .95rem; }
+.fp-prac .metro-info ul { margin: 0; padding-left: 20px; font-size: .95rem; }
+.fp-prac .mi-now { margin-bottom: 8px !important; color: var(--muted); }
+.fp-prac .metro-info .mi-tempos { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fp-prac .mi-tempos li { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-2); }
+.fp-prac .mi-tempos li.current { border: 2px solid #d97706; background: #fff7ed; }
+.fp-prac .mi-bpm { font-size: .9rem; color: var(--muted); }
+.fp-prac .mi-bpm b { display: block; font-size: 1.35rem; line-height: 1.1; color: var(--ink); }
+.fp-prac .mi-tempos li.current .mi-bpm b { color: #b45309; }
+.fp-prac .mi-text { display: flex; flex-direction: column; font-size: .9rem; }
+.fp-prac .mi-fits { color: var(--muted); }
+.fp-prac .mi-use { border: 0; border-radius: 999px; padding: 6px 14px; background: #d97706; color: #fff; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.fp-prac .mi-use:hover:not(:disabled) { background: #b45309; }
+.fp-prac .mi-use:disabled { background: var(--tint); color: var(--muted); opacity: 1; cursor: default; }
+@media (max-width: 560px) {
+  .fp-prac .metro-info { padding: 18px 16px 20px; }
+  .fp-prac .mi-tempos li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fp-prac .mi-text { grid-column: 1 / -1; grid-row: 2; }
+}
