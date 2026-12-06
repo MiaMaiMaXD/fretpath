@@ -149,13 +149,13 @@ test('TC-PRC-11 topic, category and feeling show in recent; totals and search on
   await practice.save();
   await expect(practice.rows()).toHaveCount(3);
   const first = practice.rows().first();
-  await expect(first.getByRole('heading', { name: 'เปลี่ยนคอร์ด G - Em - C - D' })).toBeVisible();
+  await expect(first).toContainText('เปลี่ยนคอร์ด G - Em - C - D');
   await expect(first).toContainText('คอร์ด');
   await expect(first).toContainText('คล่องขึ้นมาก');
-  await expect(first).toContainText('วันนี้');
+  await expect(first).toContainText(bangkokDate(0));
   await expect(practice.form().getByLabel('วันนี้ฝึกอะไร')).toHaveValue('');
 
-  await memberPage.getByRole('link', { name: /ดูประวัติทั้งหมด/ }).click();
+  await memberPage.getByRole('link', { name: 'ดูทั้งหมด' }).click();
   await expect(memberPage).toHaveURL(/\/practice\/history$/);
   await expect(memberPage.getByTestId('practice-totals')).toHaveText('เวลาฝึกซ้อมทั้งหมด 85 นาที · 3 ครั้ง');
   await expect(practice.historyRows().first()).toContainText('ใช้ Anchor Finger');
@@ -190,7 +190,7 @@ test('TC-PRC-12 empty state on both pages, no history link and no search box @re
   const practice = new PracticePage(memberPage);
   await practice.goto();
   await expect(memberPage.getByTestId('practice-empty')).toBeVisible();
-  await expect(memberPage.getByRole('link', { name: /ดูประวัติทั้งหมด/ })).toHaveCount(0);
+  await expect(memberPage.getByRole('link', { name: 'ดูทั้งหมด' })).toHaveCount(0);
   await practice.gotoHistory();
   await expect(memberPage.getByTestId('practice-empty')).toBeVisible();
   await expect(memberPage.getByTestId('practice-totals')).toHaveText('เวลาฝึกซ้อมทั้งหมด 0 นาที · 0 ครั้ง');
@@ -266,4 +266,24 @@ test('TC-PRC-14 practice stage goes full screen and back (button, Escape, finish
   await stage.getByRole('button', { name: /จบรอบ/ }).click();
   await expect(enter).toBeVisible();
   await expect(practice.minutesInput()).toHaveValue('3');
+});
+
+test('TC-PRC-15 save asks for confirmation; "ยกเลิก" keeps the form and saves nothing @regression', async ({ memberPage }) => {
+  const practice = new PracticePage(memberPage);
+  await practice.goto();
+  const save = memberPage.getByRole('button', { name: 'บันทึกการซ้อม', exact: true });
+  await expect(save).toBeDisabled(); // grey until something is entered
+
+  await practice.fill({ minutes: 25, activity: 'chords', topic: 'ซ้อมเปลี่ยนคอร์ด' });
+  await save.click();
+  const dialog = memberPage.getByRole('dialog', { name: 'ต้องการบันทึกการซ้อมนี้หรือไม่?' });
+  await expect(dialog).toContainText('ข้อมูลการซ้อมนี้จะบันทึกลงในประวัติการซ้อมของคุณ');
+
+  await dialog.getByRole('button', { name: 'ยกเลิก' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(practice.form().getByLabel('วันนี้ฝึกอะไร')).toHaveValue('ซ้อมเปลี่ยนคอร์ด');
+  await expect(memberPage.getByTestId('practice-empty')).toBeVisible();
+
+  await practice.save();
+  await expect(practice.rows()).toHaveCount(1);
 });

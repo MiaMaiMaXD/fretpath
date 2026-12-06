@@ -23,7 +23,7 @@ export class PracticePage {
     await form.getByLabel('ซ้อมไปกี่นาที').fill(String(v.minutes));
     if (v.feeling !== undefined) await form.locator(`input[name="feeling"][value="${v.feeling}"]`).check();
     await form.locator(`input[name="activity"][value="${v.activity}"]`).check();
-    if (v.note !== undefined) await form.getByLabel('โน้ตถึงตัวเอง').fill(v.note);
+    if (v.note !== undefined) await form.getByLabel('ข้อมูลเพิ่มเติม').fill(v.note);
   }
 
   /** The log sheet on /practice (the edit forms on the history page are separate). */
@@ -35,13 +35,15 @@ export class PracticePage {
     return this.form().getByLabel('ซ้อมไปกี่นาที');
   }
 
+  /** Press "บันทึกการซ้อม", then "ตกลง" in the confirm dialog. */
   async save() {
     await this.page.getByRole('button', { name: 'บันทึกการซ้อม', exact: true }).click();
+    await this.page.getByRole('dialog', { name: 'ต้องการบันทึกการซ้อมนี้หรือไม่?' }).getByRole('button', { name: 'ตกลง' }).click();
   }
 
-  /** The five latest sessions beside the sheet on /practice. */
+  /** The five latest sessions below the sheet on /practice (the dashboard-style table). */
   rows(): Locator {
-    return this.page.getByRole('complementary', { name: 'ซ้อมล่าสุด' }).getByRole('listitem');
+    return this.page.getByRole('table', { name: 'ประวัติการฝึกซ้อมล่าสุด' }).locator('tbody tr');
   }
 
   /** The log card on /practice/history. */

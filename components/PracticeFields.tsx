@@ -74,7 +74,7 @@ export function PracticeFields({ idPrefix = '', today, lessons, errors, values, 
         label="วันนี้ฝึกอะไร"
         required={false}
         maxLength={120}
-        placeholder="เช่น เปลี่ยนคอร์ด C → Am → G ให้ทันจังหวะ"
+        placeholder="กรอกชื่อบันทึก"
         error={errors?.topic}
         defaultValue={values.topic}
       />
@@ -85,6 +85,7 @@ export function PracticeFields({ idPrefix = '', today, lessons, errors, values, 
           name="minutes"
           label="ซ้อมไปกี่นาที"
           inputMode="numeric"
+          placeholder="กรอกเวลาฝึกซ้อม"
           error={errors?.minutes}
           defaultValue={values.minutes}
         />
@@ -122,12 +123,12 @@ export function PracticeFields({ idPrefix = '', today, lessons, errors, values, 
       <Field
         idPrefix={idPrefix}
         name="note"
-        label="โน้ตถึงตัวเอง"
+        label="ข้อมูลเพิ่มเติม"
         as="textarea"
         required={false}
         maxCount={500}
         resetKey={noteResetKey}
-        placeholder="อะไรที่ยังติด หรือเทคนิคที่ได้ผล ไว้อ่านตอนซ้อมครั้งหน้า"
+        placeholder="กรอกข้อมูลเพิ่มเติม"
         error={errors?.note}
         defaultValue={values.note}
       />

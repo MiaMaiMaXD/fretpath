@@ -91,8 +91,9 @@ export function Metronome() {
 
       <div className="tempos" role="group" aria-label="ความเร็วสำเร็จรูป">
         {TEMPOS.map((t) => (
-          <button key={t.bpm} type="button" aria-pressed={bpm === t.bpm} onClick={() => commit(t.bpm)}>
-            <b>{t.bpm}</b> {t.label}
+          // only the number shows (design 2026-12-06); the label stays for screen readers
+          <button key={t.bpm} type="button" aria-pressed={bpm === t.bpm} aria-label={`${t.bpm} BPM ${t.label}`} onClick={() => commit(t.bpm)}>
+            {t.bpm}
           </button>
         ))}
       </div>

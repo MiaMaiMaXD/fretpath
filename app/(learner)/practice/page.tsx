@@ -6,6 +6,7 @@ import { bangkokToday, bangkokWeekRange } from '@/lib/bangkok';
 import { getPath } from '@/lib/data/path';
 import { listMyPracticeLogs, myPracticeTotals } from '@/lib/data/practice';
 import { getMyProfile } from '@/lib/data/profile';
+import { layoutPath, lessonNumbers } from '@/lib/path-frets';
 import { weeklyMinutes } from '@/lib/stats';
 import './practice.css';
 
@@ -21,6 +22,7 @@ export default async function PracticePage() {
     getMyProfile(),
   ]);
   const lessons = (path?.lessons ?? []).filter((l) => l.state !== 'locked').map((l) => ({ id: l.id, title: l.title }));
+  const lessonNo = path ? lessonNumbers(layoutPath(path.course.slug, path.lessons)) : {};
   const week = weeklyMinutes(logs, range);
   const goal = profile.weeklyGoalMinutes;
 
@@ -45,7 +47,7 @@ export default async function PracticePage() {
       <h1 className="sr-only">บันทึกการฝึก</h1>
       <div className="room">
         <PracticeForm today={today} lessons={lessons} week={weekNode} />
-        <RecentPractice logs={logs.slice(0, 5)} today={today} total={totals.sessions} />
+        <RecentPractice logs={logs.slice(0, 5)} today={today} totals={totals} lessonNo={lessonNo} />
       </div>
     </div>
   );
