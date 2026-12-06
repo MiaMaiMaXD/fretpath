@@ -287,3 +287,25 @@ test('TC-PRC-15 save asks for confirmation; "ยกเลิก" keeps the form 
   await practice.save();
   await expect(practice.rows()).toHaveCount(1);
 });
+
+test('TC-PRC-16 metronome "i" explains the tempos, highlights the current one and can set a tempo @regression', async ({ memberPage }) => {
+  const practice = new PracticePage(memberPage);
+  await practice.goto();
+  const metro = memberPage.getByRole('region', { name: 'เมโทรนอม' });
+  await metro.getByRole('button', { name: '60 BPM ช้า' }).click();
+
+  const info = metro.getByRole('button', { name: 'วิธีใช้เมโทรนอม' });
+  await info.click();
+  const dialog = memberPage.getByRole('dialog', { name: 'วิธีใช้เมโทรนอม' });
+  await expect(dialog).toContainText('BPM = จำนวนครั้งที่เคาะใน 1 นาที');
+  await expect(dialog.locator('li[aria-current="true"]')).toContainText('60');
+
+  await dialog.getByRole('button', { name: 'ใช้ความเร็ว 100 BPM' }).click();
+  await expect(dialog.locator('li[aria-current="true"]')).toContainText('100');
+  await expect(dialog).toContainText('ตอนนี้ตั้งไว้ 100 BPM');
+
+  await memberPage.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(info).toBeFocused();
+  await expect(metro.getByRole('button', { name: '100 BPM ปานกลาง' })).toHaveAttribute('aria-pressed', 'true');
+});
