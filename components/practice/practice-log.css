@@ -72,3 +72,15 @@
   .fp-log tr.editing td { display: block; }
   .fp-log .edit-form { padding: 16px 14px 18px; }
 }
+
+/* edit form, new design (2026-12-07): card like the /practice sheet, pill buttons, orange save with white text
+   (#d97706, hover #e38b12 — site rule). The fields themselves are styled in fields.css. */
+.fp-log .edit-form { border: 1px solid #e7dccb; border-radius: 14px; padding: 24px; box-shadow: 0 0 24px rgba(148, 163, 184, .18); }
+.fp-log .edit-form .fields { margin-bottom: 18px; }
+.fp-log .edit-form .row-actions { gap: 10px; }
+.fp-log .edit-form .row-actions .btn { min-width: 110px; padding: 9px 22px; }
+.fp-log .edit-form .btn-amber { background: #d97706; color: #fff; }
+.fp-log .edit-form .btn-amber:hover:not(:disabled) { background: #e38b12; }
+@media (max-width: 560px) {
+  .fp-log .edit-form { padding: 16px 14px 18px; }
+}

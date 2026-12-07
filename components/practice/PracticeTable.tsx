@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from 'reac
 import { deletePracticeLog, updatePracticeLog } from '@/app/(learner)/practice/actions';
 import { FormMessage } from '@/components/FormMessage';
 import { PracticeFields, type LessonOption } from '@/components/PracticeFields';
+import { useRequiredFields } from '@/components/practice/useRequiredFields';
 import { keepValuesSubmit } from '@/components/useKeepValuesSubmit';
 import type { ActionState } from '@/lib/action-state';
 import type { PracticeLog } from '@/lib/data/practice';
@@ -35,14 +36,35 @@ function EditForm({
     if (r.ok) onDone();
     return r;
   }, initial);
+  // red "please fill" messages under empty required fields, as on the /practice sheet (2026-12-07)
+  const required = useRequiredFields();
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    required.reset();
+  }
+  const submit = keepValuesSubmit(action);
   const v = state.values ?? {};
   return (
-    <form onSubmit={keepValuesSubmit(action)} className="edit-form" aria-label={`แก้ไข ${practiceTitle(log)}`}>
+    <form
+      noValidate
+      onSubmit={(e) => {
+        if (!required.check(e.currentTarget)) {
+          e.preventDefault();
+          return;
+        }
+        submit(e);
+      }}
+      onInput={(e) => required.onEdit(e.currentTarget, e.target)}
+      onChange={(e) => required.onEdit(e.currentTarget, e.target)}
+      className="edit-form"
+      aria-label={`แก้ไข ${practiceTitle(log)}`}
+    >
       <PracticeFields
         idPrefix={`edit-${log.id}-`}
         today={today}
         lessons={lessons}
-        errors={state.fieldErrors}
+        errors={{ ...state.fieldErrors, ...required.missing }}
         values={{
           practicedOn: v.practicedOn ?? log.practicedOn,
           minutes: v.minutes ?? String(log.minutes),

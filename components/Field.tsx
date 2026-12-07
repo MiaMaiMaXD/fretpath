@@ -32,6 +32,8 @@ type Props = {
   footer?: React.ReactNode;
   /** Extra class on the wrapper, for page-scoped styling. */
   className?: string;
+  /** input only: drop anything that is not a digit 0-9 as it is typed or pasted. */
+  digitsOnly?: boolean;
 };
 
 const CONTROL = 'rounded border border-neutral-400 bg-transparent px-3 py-2';
@@ -57,6 +59,7 @@ export function Field({
   adornment,
   footer,
   className,
+  digitsOnly = false,
 }: Props) {
   const id = `${idPrefix}${name}`;
   const errorId = `${id}-error`;
@@ -73,6 +76,16 @@ export function Field({
       inputMode={inputMode}
       placeholder={placeholder}
       maxLength={maxLength}
+      pattern={digitsOnly ? '[0-9]*' : undefined}
+      onInput={
+        digitsOnly
+          ? (e) => {
+              const el = e.currentTarget;
+              const clean = el.value.replace(/[^0-9]/g, '');
+              if (clean !== el.value) el.value = clean;
+            }
+          : undefined
+      }
       aria-invalid={error ? true : undefined}
       aria-describedby={describedBy}
       className={CONTROL}

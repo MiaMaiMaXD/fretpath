@@ -56,7 +56,7 @@ export function PracticeTimer({ onFinish, week }: { onFinish: (minutes: number) 
             );
           }}
         >
-          จบรอบ แล้วจดบันทึก
+          จบรอบและบันทึก
         </button>
         {elapsed > 0 && !running ? (
           <button

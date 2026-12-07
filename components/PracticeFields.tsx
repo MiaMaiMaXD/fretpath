@@ -86,6 +86,8 @@ export function PracticeFields({ idPrefix = '', today, lessons, errors, values, 
           label="ซ้อมไปกี่นาที"
           inputMode="numeric"
           placeholder="กรอกเวลาฝึกซ้อม"
+          digitsOnly
+          maxLength={3}
           error={errors?.minutes}
           defaultValue={values.minutes}
         />

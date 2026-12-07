@@ -44,3 +44,25 @@
   :is(.fp-prac, .fp-log) .fields input.flash { animation: none; }
   :is(.fp-prac, .fp-log) .choice span { transition: none; }
 }
+
+/* ---- new design (2026-12-06/07), shared by the log sheet on /practice and the inline edit form on /practice/history:
+   beige inputs, bold labels, orange picked category, 0/500 on the label row, red * on required labels,
+   grey "ไม่ระบุ", small red messages. Every #d97706 control hovers to #e38b12. */
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields { gap: 16px; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields label, :is(.fp-prac .sheet, .fp-log .edit-form) .choices legend { font-size: .92rem; font-weight: 700; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields input:not([type='radio']), :is(.fp-prac .sheet, .fp-log .edit-form) .fields select, :is(.fp-prac .sheet, .fp-log .edit-form) .fields textarea { border-color: #e2cfb3; border-radius: 8px; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields textarea { min-height: 128px; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .choice span { border-color: #d5dce6; font-size: .86rem; padding: 4px 12px; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .choice:not([class*='tone-']) input:checked + span { background: #d97706; border-color: #d97706; color: #fff; font-weight: 600; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .choice:not([class*='tone-']):hover input:checked + span { background: #e38b12; border-color: #e38b12; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields div:has(> textarea) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; row-gap: 4px; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields div:has(> textarea) > label { grid-row: 1; grid-column: 1; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields div:has(> textarea) > textarea + p { grid-row: 1; grid-column: 2; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields div:has(> textarea) > textarea { grid-row: 2; grid-column: 1 / -1; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields div:has(> textarea) > p[id] { grid-row: 3; grid-column: 1 / -1; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields div:has(> input[required]) > label::after,
+:is(.fp-prac .sheet, .fp-log .edit-form) .choices:has(input[required]) > legend::after { content: ' *'; content: ' *' / ''; color: #ef4444; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields select:has(option[value='']:checked) { color: #8391a5; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields select option { color: var(--ink); }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields .text-red-600, :is(.fp-prac .sheet, .fp-log .edit-form) .field-error { color: #ef4444; font-size: .8rem; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields .text-red-600 { margin-top: 6px; }

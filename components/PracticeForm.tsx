@@ -10,6 +10,7 @@ import { PracticeFields, type LessonOption } from '@/components/PracticeFields';
 import { PracticeTimer } from '@/components/PracticeTimer';
 import { ConfirmSave } from '@/components/practice/ConfirmSave';
 import type { ActionState } from '@/lib/action-state';
+import { useRequiredFields } from '@/components/practice/useRequiredFields';
 
 /** Fields the learner types or picks (the date is pre-filled with today, so it is left out). */
 const FILLABLE = ['topic', 'minutes', 'activity', 'feeling', 'note', 'lessonId'] as const;
@@ -23,14 +24,18 @@ export function PracticeForm({ today, lessons, week }: { today: string; lessons:
   const [seen, setSeen] = useState(state);
   // The save button stays grey (disabled) until the learner has entered something; the date is pre-filled so it does not count.
   const [empty, setEmpty] = useState(true);
+  /** Required fields left empty when "บันทึกการซ้อม" was pressed (design "Permutation: Training Log Field", 2026-12-07). */
+  const required = useRequiredFields();
   if (seen !== state) {
     setSeen(state);
     if (state.ok) setSaves((n) => n + 1);
     setEmpty(state.ok || !FILLABLE.some((k) => (state.values?.[k] ?? '').trim() !== ''));
+    required.reset();
   }
-  function checkEmpty(form: HTMLFormElement) {
+  function onEdit(form: HTMLFormElement, target: EventTarget) {
     const data = new FormData(form);
     setEmpty(!FILLABLE.some((k) => String(data.get(k) ?? '').trim() !== ''));
+    required.onEdit(form, target); // a field that now has a value drops its "please fill" message
   }
   const { ref: stageRef, full, enter, exit } = useStageFullscreen<HTMLDivElement>();
   const formRef = useRef<HTMLFormElement>(null);
@@ -85,21 +90,27 @@ export function PracticeForm({ today, lessons, week }: { today: string; lessons:
 
       <section className="sheet" aria-labelledby="form-title">
         <h2 id="form-title">จดบันทึกรอบนี้</h2>
-        <p className="hint">กด “จบรอบ แล้วจดบันทึก” เวลาจะถูกกรอกให้ แก้ได้ถ้าไม่ตรง</p>
+        <p className="hint">กด “จบรอบและบันทึก” เวลาจะถูกกรอกให้ แก้ได้ถ้าไม่ตรง</p>
         <form
           ref={formRef}
+          // our own red messages replace the browser's "please fill in this field" bubbles
+          noValidate
           onSubmit={(e) => {
-            // ask first: the confirm dialog sends the form data on "ยืนยันบันทึก"
             e.preventDefault();
-            setConfirming(new FormData(e.currentTarget));
+            const form = e.currentTarget;
+            if (!required.check(form)) return;
+            // ask first: the confirm dialog sends the form data on "ตกลง"
+            setConfirming(new FormData(form));
           }}
-          onInput={(e) => checkEmpty(e.currentTarget)} onChange={(e) => checkEmpty(e.currentTarget)}>
+          onInput={(e) => onEdit(e.currentTarget, e.target)}
+          onChange={(e) => onEdit(e.currentTarget, e.target)}
+        >
           <PracticeFields
             // No automatic form reset any more: remount to clear the fields after a successful save.
             key={saves}
             today={today}
             lessons={lessons}
-            errors={state.fieldErrors}
+            errors={{ ...state.fieldErrors, ...required.missing }}
             noteResetKey={saves}
             values={{
               practicedOn: v.practicedOn ?? today,

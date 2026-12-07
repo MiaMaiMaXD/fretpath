@@ -5,7 +5,7 @@
   --night: #0f172a;
   --card: #1e293b;
   --amber: #d97706;
-  --amber-hi: #ea8a0c;
+  --amber-hi: #e38b12; /* hover of every #d97706 control is #e38b12 (site rule, 2026-12-07) */
   --link: #f5a524;
   --slate: #64748b;
   --slate-hi: #56657a;
