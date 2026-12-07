@@ -84,7 +84,7 @@ test('TC-PRC-06 note longer than 500 characters is rejected @regression', async 
   await expect(memberPage.getByText('0/500')).toBeVisible();
 });
 
-test('TC-PRC-07 timer fills minutes with "จบรอบ แล้วจดบันทึก" @smoke @regression', async ({ memberPage }) => {
+test('TC-PRC-07 timer fills minutes with "จบรอบและบันทึก" @smoke @regression', async ({ memberPage }) => {
   const practice = new PracticePage(memberPage);
   await memberPage.clock.install();
   await practice.goto();
@@ -93,7 +93,7 @@ test('TC-PRC-07 timer fills minutes with "จบรอบ แล้วจดบ�
   await memberPage.clock.fastForward('05:20');
   await memberPage.getByRole('button', { name: 'พักเวลา' }).click();
   await expect(memberPage.getByTestId('timer-display')).toHaveText('05:20');
-  await memberPage.getByRole('button', { name: 'จบรอบ แล้วจดบันทึก' }).click();
+  await memberPage.getByRole('button', { name: 'จบรอบและบันทึก' }).click();
   await expect(practice.minutesInput()).toHaveValue('5');
   await expect(practice.form().getByLabel('วันนี้ฝึกอะไร')).toBeFocused();
 });
@@ -223,7 +223,7 @@ test('TC-PRC-13 timer keeps running across pages and reloads, with a floating mi
   await expect(memberPage.getByTestId('mini-player')).toHaveCount(0);
 
   // saving a session clears the paused timer
-  await memberPage.getByRole('button', { name: 'จบรอบ แล้วจดบันทึก' }).click();
+  await memberPage.getByRole('button', { name: 'จบรอบและบันทึก' }).click();
   await practice.form().locator('input[name="activity"][value="chords"]').check();
   await practice.save();
   await expect(practice.rows()).toHaveCount(1);
@@ -288,24 +288,95 @@ test('TC-PRC-15 save asks for confirmation; "ยกเลิก" keeps the form 
   await expect(practice.rows()).toHaveCount(1);
 });
 
-test('TC-PRC-16 metronome "i" explains the tempos, highlights the current one and can set a tempo @regression', async ({ memberPage }) => {
+test('TC-PRC-16 metronome "i" opens the guide and closes back to the button @regression', async ({ memberPage }) => {
   const practice = new PracticePage(memberPage);
   await practice.goto();
   const metro = memberPage.getByRole('region', { name: 'เมโทรนอม' });
-  await metro.getByRole('button', { name: '60 BPM ช้า' }).click();
-
   const info = metro.getByRole('button', { name: 'วิธีใช้เมโทรนอม' });
+
   await info.click();
-  const dialog = memberPage.getByRole('dialog', { name: 'วิธีใช้เมโทรนอม' });
-  await expect(dialog).toContainText('BPM = จำนวนครั้งที่เคาะใน 1 นาที');
-  await expect(dialog.locator('li[aria-current="true"]')).toContainText('60');
-
-  await dialog.getByRole('button', { name: 'ใช้ความเร็ว 100 BPM' }).click();
-  await expect(dialog.locator('li[aria-current="true"]')).toContainText('100');
-  await expect(dialog).toContainText('ตอนนี้ตั้งไว้ 100 BPM');
-
+  const dialog = memberPage.getByRole('dialog', { name: 'คู่มือการใช้เมโทรนอม' });
+  await expect(dialog).toContainText('เมโทรนอม (Metronome)');
+  for (const row of ['60 BPM – ช้า', '80 BPM – ปานกลาง', '100 BPM – ค่อนข้างเร็ว', '120 BPM – เร็ว']) {
+    await expect(dialog).toContainText(row);
+  }
   await memberPage.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(info).toBeFocused();
-  await expect(metro.getByRole('button', { name: '100 BPM ปานกลาง' })).toHaveAttribute('aria-pressed', 'true');
+
+  await info.click();
+  await dialog.getByRole('button', { name: 'ปิด' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(metro.getByRole('button', { name: '100 BPM ค่อนข้างเร็ว' })).toBeVisible();
+});
+
+test('TC-PRC-17 minutes takes digits only; required fields are marked @regression', async ({ memberPage }) => {
+  const practice = new PracticePage(memberPage);
+  await practice.goto();
+  const minutes = practice.minutesInput();
+  await minutes.pressSequentially('1a.-2ก5');
+  await expect(minutes).toHaveValue('125');
+  await expect(minutes).toHaveAttribute('maxlength', '3');
+  for (const name of ['ซ้อมไปกี่นาที', 'วันที่ซ้อม']) {
+    await expect(practice.form().getByLabel(name)).toHaveAttribute('required', '');
+  }
+  await expect(practice.form().getByLabel('วันนี้ฝึกอะไร')).not.toHaveAttribute('required', '');
+});
+
+test('TC-PRC-18 empty required fields show red messages and nothing is saved @regression', async ({ memberPage }) => {
+  const practice = new PracticePage(memberPage);
+  await practice.goto();
+  const save = memberPage.getByRole('button', { name: 'บันทึกการซ้อม', exact: true });
+  const dialog = memberPage.getByRole('dialog', { name: 'ต้องการบันทึกการซ้อมนี้หรือไม่?' });
+  const form = practice.form();
+
+  // Case 1: no minutes
+  await form.getByLabel('วันนี้ฝึกอะไร').fill('ฝึกเล่นเพลงแรก');
+  await form.locator('input[name="activity"][value="song"]').check();
+  await save.click();
+  await expect(form.getByText('กรุณากรอกเวลาซ้อม')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expect(practice.minutesInput()).toBeFocused();
+  await practice.minutesInput().fill('20');
+  await expect(form.getByText('กรุณากรอกเวลาซ้อม')).toHaveCount(0);
+
+  // Case 2: no date
+  await form.getByLabel('วันที่ซ้อม').fill('');
+  await save.click();
+  await expect(form.getByText('กรุณาเลือกวันที่ซ้อม')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await form.getByLabel('วันที่ซ้อม').fill(bangkokDate(0));
+
+  // Case 3: no category
+  await practice.goto();
+  await practice.minutesInput().fill('20');
+  await save.click();
+  await expect(form.getByText('กรุณาเลือกหมวดหมู่')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await form.locator('input[name="activity"][value="song"]').check();
+  await expect(form.getByText('กรุณาเลือกหมวดหมู่')).toHaveCount(0);
+  await save.click();
+  await expect(dialog).toBeVisible();
+});
+
+test('TC-PRC-19 history edit form shows the same red messages for empty required fields @regression', async ({ memberPage, member, memberDb }) => {
+  const seed = await memberDb.from('practice_logs').insert({ user_id: member.id, practiced_on: bangkokDate(-1), minutes: 30, activity: 'chords' });
+  expect(seed.error).toBeNull();
+  const practice = new PracticePage(memberPage);
+  await practice.gotoHistory();
+  const row = practice.historyRows().first();
+  await row.getByRole('button', { name: 'แก้ไข', exact: true }).click();
+
+  await row.getByLabel('ซ้อมไปกี่นาที').fill('');
+  await row.getByLabel('วันที่ซ้อม').fill('');
+  await row.getByRole('button', { name: 'บันทึก', exact: true }).click();
+  await expect(row.getByText('กรุณากรอกเวลาซ้อม')).toBeVisible();
+  await expect(row.getByText('กรุณาเลือกวันที่ซ้อม')).toBeVisible();
+  await expect(row.getByLabel('ซ้อมไปกี่นาที')).toBeFocused();
+
+  await row.getByLabel('ซ้อมไปกี่นาที').fill('40');
+  await expect(row.getByText('กรุณากรอกเวลาซ้อม')).toHaveCount(0);
+  await row.getByLabel('วันที่ซ้อม').fill(bangkokDate(-1));
+  await row.getByRole('button', { name: 'บันทึก', exact: true }).click();
+  await expect(practice.historyRows().first()).toContainText('40 นาที');
 });

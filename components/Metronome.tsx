@@ -115,9 +115,7 @@ export function Metronome() {
       {!supported ? <p role="status" className="no-audio">เบราว์เซอร์นี้เล่นเสียงไม่ได้</p> : null}
       {info ? (
         <MetronomeInfo
-          bpm={bpm}
           step={STEP}
-          onPick={commit}
           onClose={() => {
             setInfo(false);
             infoRef.current?.focus();

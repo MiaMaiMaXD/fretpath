@@ -105,7 +105,7 @@
    card with a shadow, white control buttons, solid orange accents. Layout and wording are unchanged. */
 .fp-prac .stage-actions .btn-big { min-width: 170px; border-radius: 999px; border: 0; }
 .fp-prac .stage-actions .btn-amber { background: #d97706; color: #fff; }
-.fp-prac .stage-actions .btn-amber:hover:not(:disabled) { background: #b45309; }
+.fp-prac .stage-actions .btn-amber:hover:not(:disabled) { background: #e38b12; }
 .fp-prac .stage-actions .btn-ghost { background: #64748b; color: #fff; }
 .fp-prac .stage-actions .btn-ghost:hover:not(:disabled) { background: #475569; }
 .fp-prac .stage-actions .btn-ghost:disabled { background: #b1b8c4; color: #7c8698; opacity: 1; }
@@ -113,6 +113,7 @@
 .fp-prac .metro-toggle { background: #fff; color: #1e293b; border: 0; border-radius: 6px; padding: 6px 12px; }
 .fp-prac .metro-toggle:hover:not(:disabled) { background: #e2e8f0; }
 .fp-prac .metro-toggle.on { background: #d97706; color: #fff; }
+.fp-prac .metro-toggle.on:hover:not(:disabled) { background: #e38b12; }
 .fp-prac .ring { border-color: #d97706; box-shadow: 0 0 14px rgba(217, 119, 6, .65); }
 .fp-prac .ring.hit { box-shadow: 0 0 26px rgba(217, 119, 6, .9); }
 .fp-prac .beat-bars span { background: #7a808b; }
@@ -168,31 +169,18 @@
 .fp-prac .save-btn { margin-top: 20px; width: 100%; padding: 12px 16px; font-size: 1rem; font-weight: 700; }
 
 /* log sheet restyle (design "Insight 1.1", 2026-12-06): plain white card, the form starts straight at "วันนี้ฝึกอะไร",
-   beige-outlined inputs, pill save button. Scoped to .sheet so the edit form on the history page keeps its look.
+   pill save button. The field styles themselves live in components/practice/fields.css (shared with the history edit form).
    The heading and hint stay for screen readers (the e2e page object finds the sheet by its heading). */
 .fp-prac .sheet { border: 1px solid #e7dccb; border-radius: 14px; padding: 24px; box-shadow: 0 0 24px rgba(148, 163, 184, .18); }
 .fp-prac .sheet > h2, .fp-prac .sheet > .hint {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-.fp-prac .sheet .fields { gap: 16px; }
-.fp-prac .sheet .fields label, .fp-prac .sheet .choices legend { font-size: .92rem; font-weight: 700; }
-.fp-prac .sheet .fields input:not([type='radio']), .fp-prac .sheet .fields select, .fp-prac .sheet .fields textarea { border-color: #e2cfb3; border-radius: 8px; }
-.fp-prac .sheet .fields textarea { min-height: 128px; }
-.fp-prac .sheet .choice span { border-color: #d5dce6; font-size: .86rem; padding: 4px 12px; }
 .fp-prac .sheet .save-btn { margin-top: 16px; border-radius: 999px; padding: 9px 16px; }
-/* picked category and the save button: solid orange with white text (design "row (2)", 2026-12-06);
-   the feeling pills keep their own colours */
-.fp-prac .sheet .choice:not([class*='tone-']) input:checked + span { background: #d97706; border-color: #d97706; color: #fff; font-weight: 600; }
+/* save button: solid orange with white text (design "row (2)", 2026-12-06) */
 .fp-prac .sheet .save-btn { background: #d97706; color: #fff; }
-.fp-prac .sheet .save-btn:hover:not(:disabled) { background: #b45309; }
+.fp-prac .sheet .save-btn:hover:not(:disabled) { background: #e38b12; }
 /* nothing entered yet: a solid grey button, not the faded amber */
 .fp-prac .sheet .save-btn:disabled { background: #b1b8c4; color: #fff; opacity: 1; }
-/* "ข้อมูลเพิ่มเติม": the 0/500 counter sits on the label row, at the right */
-.fp-prac .sheet .fields div:has(> textarea) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; row-gap: 4px; }
-.fp-prac .sheet .fields div:has(> textarea) > label { grid-row: 1; grid-column: 1; }
-.fp-prac .sheet .fields div:has(> textarea) > textarea + p { grid-row: 1; grid-column: 2; }
-.fp-prac .sheet .fields div:has(> textarea) > textarea { grid-row: 2; grid-column: 1 / -1; }
-.fp-prac .sheet .fields div:has(> textarea) > p[id] { grid-row: 3; grid-column: 1 / -1; }
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 960px) {
@@ -213,16 +201,17 @@
   .fp-prac .beat-bars span, .fp-prac .ring { transition: none; }
 }
 
-/* ---------------------------------------------------------------- confirm before saving (design "Login Card", 2026-12-06) */
-.fp-prac .save-confirm { margin: auto; width: min(560px, calc(100% - 32px)); border: 0; border-radius: 16px; padding: 40px 32px 32px; background: #fff; color: var(--ink); text-align: center; box-shadow: 0 16px 40px rgba(15, 23, 42, .35); }
+/* ---------------------------------------------------------------- confirm before saving (design "Login Card", 2026-12-06);
+   sized like the admin confirm box (.fp-confirm in admin.css), 2026-12-07 */
+.fp-prac .save-confirm { margin: auto; width: min(400px, calc(100% - 32px)); border: 0; border-radius: 18px; padding: 34px 28px 26px; background: #fff; color: var(--ink); text-align: center; box-shadow: 0 24px 60px rgba(2, 6, 23, .4); }
 .fp-prac .save-confirm::backdrop { background: rgba(15, 23, 42, .6); }
-.fp-prac .save-confirm-icon { display: block; margin: 0 auto; width: 64px; height: 64px; fill: none; stroke: #d97706; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.fp-prac .save-confirm h2 { margin: 28px 0 10px; font-size: 1.3rem; font-weight: 700; color: #0f172a; }
-.fp-prac .save-confirm p { margin: 0 0 40px; color: #64748b; font-size: 1.02rem; }
-.fp-prac .save-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 446px; margin: 0 auto; }
-.fp-prac .save-confirm-actions .btn { padding: 9px 16px; border-radius: 999px; border: 0; color: #fff; font-weight: 700; }
+.fp-prac .save-confirm-icon { display: block; margin: 3px auto; width: 46px; height: 46px; fill: none; stroke: #d97706; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.fp-prac .save-confirm h2 { margin: 14px 0 0; font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+.fp-prac .save-confirm p { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+.fp-prac .save-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.fp-prac .save-confirm-actions .btn { padding: .55em 1em; border-radius: 999px; border: 0; color: #fff; font-size: .9rem; font-weight: 600; }
 .fp-prac .save-confirm-actions .ok { background: #d97706; }
-.fp-prac .save-confirm-actions .ok:hover { background: #b45309; }
+.fp-prac .save-confirm-actions .ok:hover { background: #e38b12; }
 .fp-prac .save-confirm-actions .cancel { background: #64748b; }
 .fp-prac .save-confirm-actions .cancel:hover { background: #475569; }
 
@@ -231,30 +220,65 @@
 .fp-prac .metro-info-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #facc15; }
 .fp-prac .metro-info-btn:hover { background: rgba(250, 204, 21, .14); }
 .fp-prac .metro-info-btn:focus-visible { outline: 3px solid #facc15; outline-offset: 0; }
-.fp-prac .metro-info { margin: auto; width: min(620px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow: auto; border: 0; border-radius: 16px; padding: 22px 24px 24px; background: #fff; color: var(--ink); line-height: 1.6; box-shadow: 0 16px 40px rgba(15, 23, 42, .35); }
+.fp-prac .metro-info { margin: auto; width: min(760px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow: hidden; display: flex; border: 0; border-radius: 20px; padding: 0; background: #fff; color: #1e293b; line-height: 1.55; box-shadow: 0 12px 32px rgba(2, 6, 23, .28); }
+.fp-prac .mi-body { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 32px 28px; }
 .fp-prac .metro-info::backdrop { background: rgba(15, 23, 42, .6); }
-.fp-prac .mi-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.fp-prac .metro-info h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
-.fp-prac .mi-close { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); }
-.fp-prac .mi-close:hover { background: var(--tint); color: var(--ink); }
-.fp-prac .metro-info section { padding: 12px 0; border-top: 1px solid var(--line); }
-.fp-prac .metro-info h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: #b45309; }
-.fp-prac .metro-info p { margin: 0; font-size: .95rem; }
-.fp-prac .metro-info ul { margin: 0; padding-left: 20px; font-size: .95rem; }
-.fp-prac .mi-now { margin-bottom: 8px !important; color: var(--muted); }
-.fp-prac .metro-info .mi-tempos { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.fp-prac .mi-tempos li { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-2); }
-.fp-prac .mi-tempos li.current { border: 2px solid #d97706; background: #fff7ed; }
-.fp-prac .mi-bpm { font-size: .9rem; color: var(--muted); }
-.fp-prac .mi-bpm b { display: block; font-size: 1.35rem; line-height: 1.1; color: var(--ink); }
-.fp-prac .mi-tempos li.current .mi-bpm b { color: #b45309; }
-.fp-prac .mi-text { display: flex; flex-direction: column; font-size: .9rem; }
-.fp-prac .mi-fits { color: var(--muted); }
-.fp-prac .mi-use { border: 0; border-radius: 999px; padding: 6px 14px; background: #d97706; color: #fff; font-size: .85rem; font-weight: 600; white-space: nowrap; }
-.fp-prac .mi-use:hover:not(:disabled) { background: #b45309; }
-.fp-prac .mi-use:disabled { background: var(--tint); color: var(--muted); opacity: 1; cursor: default; }
+.fp-prac .mi-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fp-prac .metro-info h2 { margin: 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+.fp-prac .mi-close { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-right: -8px; border: 0; border-radius: 10px; background: transparent; color: #0f172a; }
+.fp-prac .mi-close:hover { background: #f1f5f9; }
+.fp-prac .metro-info p { margin: 0; font-size: 1rem; }
+.fp-prac .metro-info b { font-weight: 700; color: #0f172a; }
+.fp-prac .metro-info section { margin-top: 14px; }
+.fp-prac .metro-info h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: #0f172a; }
+.fp-prac .metro-info h3.mi-accent { color: #d97706; }
+.fp-prac .mi-indent { padding-left: 24px; }
+.fp-prac .mi-tempos { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.fp-prac .mi-tempos dt { font-size: 1rem; font-weight: 700; color: #0f172a; }
+.fp-prac .mi-tempos dd { margin: 0; font-size: 1rem; white-space: pre-line; }
+.fp-prac .metro-info .mi-tips { margin-top: 26px; }
 @media (max-width: 560px) {
-  .fp-prac .metro-info { padding: 18px 16px 20px; }
-  .fp-prac .mi-tempos li { grid-template-columns: minmax(0, 1fr) auto; }
-  .fp-prac .mi-text { grid-column: 1 / -1; grid-row: 2; }
+  .fp-prac .mi-body { padding: 20px 18px 22px; }
+  .fp-prac .metro-info br { display: none; }
+  .fp-prac .mi-indent { padding-left: 12px; }
+  .fp-prac .mi-tempos dd { white-space: normal; }
+}
+
+
+/* ---------------------------------------------------------------- stage layout (design "Time", 2026-12-07):
+   the metronome card sits at the top right of the stage, not centred on the timer */
+.fp-prac .stage:not(.is-full) .stage-metro { align-self: start; justify-self: end; width: 100%; max-width: 500px; }
+.fp-prac .metro-title { gap: 14px; }
+@media (max-width: 960px) {
+  .fp-prac .stage:not(.is-full) .stage-metro { justify-self: stretch; max-width: none; }
+}
+
+/* ---------------------------------------------------------------- full screen, large and centred (design 2026-12-07)
+   timer on the left, a bigger metronome card on the right, both centred on the screen. Wide screens only;
+   below 960px the one-column full-screen layout above still applies. */
+@media (min-width: 961px) {
+  .fp-prac .stage.is-full { grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: clamp(40px, 5vw, 96px); }
+  .fp-prac .stage.is-full .kicker { font-size: 1.6rem; gap: 14px; }
+  .fp-prac .stage.is-full .rec { width: 16px; height: 16px; }
+  .fp-prac .stage.is-full .clock { margin: 18px 0 40px; }
+  .fp-prac .stage.is-full .stage-actions { gap: 16px; }
+  .fp-prac .stage.is-full .stage-actions .btn-big { min-width: 200px; padding: 12px 40px; font-size: 1.3rem; }
+  .fp-prac .stage.is-full .stage-actions .btn-quiet { font-size: 1.3rem; }
+  .fp-prac .stage.is-full .stage-week { max-width: none; margin-top: 30px; }
+  .fp-prac .stage.is-full .stage-week p { font-size: 1.35rem; }
+  .fp-prac .stage.is-full .stage-week b { font-size: 1.6rem; }
+
+  .fp-prac .stage.is-full .stage-metro { align-self: center; justify-self: stretch; max-width: none; padding: 24px 24px 26px; border: 1px solid #334155; border-radius: 18px; }
+  .fp-prac .stage.is-full .metro-top .kicker { font-size: 1.5rem; }
+  .fp-prac .stage.is-full .metro-toggle { font-size: 1.1rem; padding: 6px 14px; }
+  .fp-prac .stage.is-full .pulse { gap: 18px; margin: 40px 0 52px; }
+  .fp-prac .stage.is-full .ring { width: 160px; height: 160px; }
+  .fp-prac .stage.is-full .ring input { font-size: 3.4rem; }
+  .fp-prac .stage.is-full .ring small { font-size: 1.7rem; font-weight: 600; color: #fff; }
+  .fp-prac .stage.is-full .beat-bars { gap: 10px; }
+  .fp-prac .stage.is-full .beat-bars span { height: 56px; border-radius: 8px; }
+  .fp-prac .stage.is-full .metro-slider { gap: 12px; padding: 0 10px; }
+  .fp-prac .stage.is-full .step { width: 38px; height: 38px; }
+  .fp-prac .stage.is-full .tempos { gap: 10px; margin-top: 18px; }
+  .fp-prac .stage.is-full .tempos button { font-size: 1.2rem; padding: 4px 8px; }
 }
