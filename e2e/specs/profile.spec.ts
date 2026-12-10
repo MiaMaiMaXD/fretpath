@@ -51,7 +51,8 @@ test('TC-AUTH-10 weekly goal accepts digits only, 0–5000 @regression', async (
     await expect(profile.toast()).toHaveText(/บันทึกเป้าหมายแล้ว/);
     await expect.poll(async () => (await profileRow(member.id))?.weekly_goal_minutes).toBe(good);
     await memberPage.reload();
-    await expect(profile.goalInput()).toHaveValue(String(good));
+    // a goal of 0 means "no goal": the box is empty and shows its placeholder
+    await expect(profile.goalInput()).toHaveValue(good > 0 ? String(good) : '');
   }
   // unchanged value: nothing to save
   await expect(profile.goalSave()).toBeDisabled();
@@ -76,26 +77,31 @@ test('TC-AUTH-19 goal save can be undone; Esc restores the saved value @regressi
   await expect(profile.goalInput()).toHaveValue('90');
 });
 
-test('TC-AUTH-20 display name is limited to 50 characters with a counter @regression', async ({ memberPage, member }) => {
+test('TC-AUTH-20 display name: checked while typing (empty, over 50, unchanged) @regression', async ({ memberPage, member }) => {
   const profile = new ProfilePage(memberPage);
   await profile.goto();
   const before = (await profileRow(member.id))?.display_name;
   await memberPage.getByRole('button', { name: 'แก้ชื่อที่แสดง' }).click();
   const input = profile.nameInput();
-  const counter = memberPage.locator('#name-count');
+  const save = memberPage.getByRole('button', { name: /^บันทึก ?ชื่อ$/ });
 
-  await input.fill('ก'.repeat(60));
-  await expect(input).toHaveValue('ก'.repeat(50));
-  await expect(counter).toHaveText('50/50');
+  // Case 3: the same name as now → no message, nothing to save
+  await expect(save).toBeDisabled();
+  await expect(memberPage.locator('#name-err')).toHaveCount(0);
 
-  // Thai vowels and tone marks count as characters (same as the server)
-  await input.fill('สมศักดิ์');
-  await expect(counter).toHaveText('8/50');
-
-  // an empty name is refused
+  // Case 1: spaces only
   await input.fill('   ');
-  await memberPage.getByRole('button', { name: 'บันทึกชื่อ' }).click();
-  await expect(memberPage.getByText('กรุณาใส่ชื่อ')).toBeVisible();
+  await expect(memberPage.getByText('กรุณากรอกชื่อ')).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  // Case 2: over 50 characters (Thai vowels and tone marks count, as on the server)
+  await input.fill('ก'.repeat(51));
+  await expect(input).toHaveValue('ก'.repeat(51));
+  await expect(memberPage.getByText('ชื่อต้องมีความยาวไม่เกิน 50 ตัวอักษร')).toBeVisible();
+  await expect(save).toBeDisabled();
+  await input.fill('ก'.repeat(50));
+  await expect(memberPage.locator('#name-err')).toHaveCount(0);
+  await expect(save).toBeEnabled();
 
   // Esc leaves edit mode without saving
   await input.press('Escape');

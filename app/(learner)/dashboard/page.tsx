@@ -168,10 +168,8 @@ export default async function DashboardPage() {
               </p>
             )}
           </div>
-          {/* The clock opens the lessons page (per the dashboard design flow). */}
-          <Link href="/path" className="stat-go" aria-label="ไปยังหน้าบทเรียน" data-testid="dash-week-go">
-            <ClockIcon />
-          </Link>
+          {/* a plain icon like the other two cards: the card is not a link (2026-12-10) */}
+          <ClockIcon />
         </div>
       </section>
 

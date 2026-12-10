@@ -32,33 +32,27 @@ export default async function ProfilePage() {
 
           <dl className="rows">
             <div className="row">
-              <dt>อีเมล</dt>
+              <dt>อีเมล:</dt>
               <dd data-testid="profile-email">{p.email}</dd>
             </div>
+            {/* own-password accounts can change it (the existing forgot-password OTP flow); Google accounts cannot */}
             {p.login.password ? (
               <div className="row" data-testid="profile-password">
-                <dt>รหัสผ่าน</dt>
+                <dt>รหัสผ่าน:</dt>
                 {/* the change-password button lives inside <dd>: a <dl> row may only hold <dt> and <dd> */}
                 <dd className="with-action">
-                  <span>
-                    <span aria-hidden="true">••••••••••</span>
-                    <span className="sr-only">ตั้งไว้แล้ว (ซ่อน)</span>
+                  <span className="stars" aria-hidden="true">
+                    *********
                   </span>
+                  <span className="sr-only">ตั้งไว้แล้ว (ซ่อน)</span>
                   <PasswordReset email={p.email} />
                 </dd>
               </div>
             ) : null}
             {p.login.google ? (
               <div className="row" data-testid="profile-google">
-                <dt>เข้าสู่ระบบด้วย</dt>
-                <dd>
-                  <span className="badge">
-                    <b className="g" aria-hidden="true">
-                      G
-                    </b>{' '}
-                    บัญชี Google
-                  </span>
-                </dd>
+                <dt>เข้าสู่ระบบด้วย:</dt>
+                <dd>บัญชี Google</dd>
               </div>
             ) : null}
           </dl>
