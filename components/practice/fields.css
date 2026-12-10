@@ -64,5 +64,5 @@
 :is(.fp-prac .sheet, .fp-log .edit-form) .choices:has(input[required]) > legend::after { content: ' *'; content: ' *' / ''; color: #ef4444; }
 :is(.fp-prac .sheet, .fp-log .edit-form) .fields select:has(option[value='']:checked) { color: #8391a5; }
 :is(.fp-prac .sheet, .fp-log .edit-form) .fields select option { color: var(--ink); }
-:is(.fp-prac .sheet, .fp-log .edit-form) .fields .text-red-600, :is(.fp-prac .sheet, .fp-log .edit-form) .field-error { color: #ef4444; font-size: .8rem; }
+:is(.fp-prac .sheet, .fp-log .edit-form) .fields .text-red-600, :is(.fp-prac .sheet, .fp-log .edit-form) .field-error { color: #dc2626; font-size: .8rem; } /* red-600: 4.5:1 on white (red-500 is only 3.8:1) */
 :is(.fp-prac .sheet, .fp-log .edit-form) .fields .text-red-600 { margin-top: 6px; }

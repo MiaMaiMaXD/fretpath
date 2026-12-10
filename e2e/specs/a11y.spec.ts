@@ -4,8 +4,8 @@ import { test, expect } from '../fixtures';
 import { createCompleteLesson, createCourse, deleteCourse } from '../utils/adminCourse';
 
 /* The design's orange buttons and score pill keep white text on #d97706 (3.2:1) by the design owner's
-   choice (2026-11-27). Only that colour-contrast finding is waived; every other element and rule is checked. */
-const DESIGN_ORANGE = /class="[^"]*\b(amber|btn-primary|score warn)\b[^"]*"/;
+   choice (2026-11-27; the profile page's pill-primary buttons are the same #d97706, 2026-12-10). Only that colour-contrast finding is waived; every other element and rule is checked. */
+const DESIGN_ORANGE = /class="[^"]*\b(amber|btn-primary|pill-primary|score warn)\b[^"]*"/;
 
 async function serious(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -73,4 +73,13 @@ test('TC-SEC-18c practice page (empty and with logs) has no serious axe violatio
   await memberPage.goto('/practice/history');
   await memberPage.waitForLoadState('networkidle');
   expect(await serious(memberPage), 'practice history').toEqual([]);
+});
+
+test('TC-SEC-18e profile page (view and name edit) has no serious axe violations @regression', async ({ memberPage }) => {
+  await memberPage.goto('/profile');
+  await memberPage.waitForLoadState('networkidle');
+  expect(await serious(memberPage), 'profile').toEqual([]);
+  await memberPage.getByRole('button', { name: 'แก้ชื่อที่แสดง' }).click();
+  await memberPage.getByLabel('ชื่อที่แสดง', { exact: true }).fill('   ');
+  expect(await serious(memberPage), 'profile name edit').toEqual([]);
 });

@@ -5,15 +5,21 @@ import { goalDigits, goalInputError } from '@/lib/profile-ui';
 import { updateWeeklyGoal } from './actions';
 import { useToast } from './Toast';
 
+/** A goal of 0 means "no goal": the box shows its placeholder instead of a 0 (design 2026-12-10). */
+const shown = (goal: number) => (goal > 0 ? String(goal) : '');
+
 export function GoalForm({ initialGoal }: { initialGoal: number }) {
   const [saved, setSaved] = useState(initialGoal);
-  const [value, setValue] = useState(String(initialGoal));
+  const [value, setValue] = useState(shown(initialGoal));
+  // the "please enter" message only after the learner has typed in the box (an untouched empty box is just a placeholder)
+  const [touched, setTouched] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const toast = useToast();
 
-  const error = goalInputError(value) || serverError;
-  const canSave = !error && Number(value) !== saved && !pending;
+  const inputError = goalInputError(value);
+  const error = (value === '' && !touched ? '' : inputError) || serverError;
+  const canSave = !inputError && !serverError && Number(value) !== saved && !pending;
 
   function save(e: React.FormEvent) {
     e.preventDefault();
@@ -28,6 +34,8 @@ export function GoalForm({ initialGoal }: { initialGoal: number }) {
         return;
       }
       setSaved(next);
+      setValue(shown(next));
+      setTouched(false);
       toast({
         message: 'บันทึกเป้าหมายแล้ว',
         undo: () =>
@@ -35,7 +43,8 @@ export function GoalForm({ initialGoal }: { initialGoal: number }) {
             const back = await updateWeeklyGoal(String(old));
             if (back.ok) {
               setSaved(old);
-              setValue(String(old));
+              setValue(shown(old));
+              setTouched(false);
             } else toast({ message: back.message ?? 'เลิกทำไม่สำเร็จ', error: true });
           }),
       });
@@ -44,16 +53,18 @@ export function GoalForm({ initialGoal }: { initialGoal: number }) {
 
   return (
     <section id="goal" className="goal" aria-labelledby="goal-h">
-      <h2 id="goal-h">เป้าหมายการฝึกต่อสัปดาห์</h2>
+      <h2 id="goal-h">เป้าหมายการฝึกต่อสัปดาห์ (นาที)</h2>
       <p className="sec-hint">ใช้คำนวณแถบ &quot;สัปดาห์นี้&quot; ในหน้าภาพรวม</p>
       <form className="goal-field" onSubmit={save} noValidate>
         <input
+          className="input"
           type="text"
           inputMode="numeric"
           pattern="[0-9]*"
           autoComplete="off"
+          placeholder="กรอกเป้าหมายต่อสัปดาห์ (นาที)"
           aria-labelledby="goal-h"
-          aria-describedby="goal-err"
+          aria-describedby={error ? 'goal-err' : undefined}
           aria-invalid={error ? true : undefined}
           data-testid="goal-input"
           value={value}
@@ -64,23 +75,22 @@ export function GoalForm({ initialGoal }: { initialGoal: number }) {
           }}
           onChange={(e) => {
             setServerError(null);
+            setTouched(true);
             setValue(goalDigits(e.target.value));
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               setServerError(null);
-              setValue(String(saved));
+              setTouched(false);
+              setValue(shown(saved));
             }
           }}
         />
-        <span className="in-right">
-          <span className="unit">นาที</span>
-          {/* visible text stays "บันทึก"; the hidden word makes the spoken name "บันทึกเป้าหมาย" and still starts with what is shown */}
-          <button className="btn btn-dark" disabled={!canSave}>
-            {pending ? 'กำลังบันทึก…' : 'บันทึก'}
-            <span className="sr-only">เป้าหมาย</span>
-          </button>
-        </span>
+        {/* visible text stays "บันทึก"; the hidden word makes the spoken name "บันทึกเป้าหมาย" and still starts with what is shown */}
+        <button className="pill pill-primary" disabled={!canSave}>
+          {pending ? 'กำลังบันทึก…' : 'บันทึก'}
+          <span className="sr-only">เป้าหมาย</span>
+        </button>
       </form>
       {error ? (
         <p className="field-err" id="goal-err" role="alert">

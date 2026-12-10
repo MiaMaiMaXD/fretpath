@@ -24,15 +24,13 @@
 .fp-dash .stat { position: relative; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .fp-dash .stat > div { min-width: 0; flex: 1; }
 /* icons: amber-600, vertically centred on the right of each card */
-.fp-dash .stat > svg, .fp-dash .stat-go svg { flex-shrink: 0; width: 48px; height: 48px; color: #d97706; }
+.fp-dash .stat > svg { flex-shrink: 0; width: 48px; height: 48px; color: #d97706; }
 .fp-dash .stat h3 { margin: 0 0 2px; font-size: .9rem; font-weight: 600; color: var(--ink); }
 .fp-dash .stat .value { color: var(--amber-ink); font-size: 1.75rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .fp-dash .stat .value small { font-size: 1.05rem; font-weight: 600; color: var(--muted); }
 .fp-dash .stat .sub { margin: 4px 0 0; font-size: .88rem; color: var(--muted); }
 .fp-dash .meter { height: 6px; background: #e5e7eb; border-radius: 3px; margin-top: 8px; overflow: hidden; }
 .fp-dash .meter i { display: block; height: 100%; background: var(--bar); border-radius: 3px; }
-.fp-dash .stat-go { display: grid; place-items: center; border-radius: 50%; margin: -4px; padding: 4px; }
-.fp-dash .stat-go:hover svg { color: var(--amber-ink); }
 
 /* cards */
 .fp-dash .card { padding: 24px 28px; }

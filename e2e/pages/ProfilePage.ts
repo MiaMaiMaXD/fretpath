@@ -27,7 +27,7 @@ export class ProfilePage {
   async saveName(displayName: string) {
     await this.page.getByRole('button', { name: 'แก้ชื่อที่แสดง' }).click();
     await this.nameInput().fill(displayName);
-    await this.page.getByRole('button', { name: 'บันทึกชื่อ' }).click();
+    await this.page.getByRole('button', { name: /^บันทึก ?ชื่อ$/ }).click();
   }
 
   async saveGoal(minutes: number) {

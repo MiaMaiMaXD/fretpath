@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { MicIcon } from './icons';
 
 /** Remembered per device (each device has its own microphones), read by the mic play-along later. */
 export const MIC_STORAGE_KEY = 'fretpath.micDeviceId';
@@ -118,7 +119,10 @@ export function MicSettings() {
   if (!supported) {
     return (
       <section className="audio" aria-labelledby="audio-h">
-        <h2 id="audio-h">ตั้งค่าเสียง</h2>
+        <h2 id="audio-h" className="with-icon">
+          <MicIcon />
+          ตั้งค่าไมค์โครโฟน
+        </h2>
         <p className="sec-hint">เบราว์เซอร์นี้ใช้ไมโครโฟนไม่ได้</p>
       </section>
     );
@@ -133,12 +137,15 @@ export function MicSettings() {
 
   return (
     <section className="audio" aria-labelledby="audio-h">
-      <h2 id="audio-h">ตั้งค่าเสียง</h2>
+      <h2 id="audio-h" className="with-icon">
+        <MicIcon />
+        ตั้งค่าไมค์โครโฟน
+      </h2>
       <p className="sec-hint">ใช้กับแบบฝึกเล่นตามด้วยไมค์ · จำไว้เฉพาะเครื่องนี้</p>
       <div className="set">
-        <label htmlFor="mic-select">ไมโครโฟน</label>
+        <label htmlFor="mic-select">ตั้งค่าไมค์โครโฟน (Input)</label>
         <select id="mic-select" value={micId} onChange={(e) => choose(e.target.value)}>
-          <option value="">ค่าเริ่มต้นของเครื่อง</option>
+          <option value="">Default</option>
           {options.map((m) => (
             <option key={m.id} value={m.id}>
               {m.label}
@@ -149,8 +156,13 @@ export function MicSettings() {
       <div className="set">
         <span id="mic-test-label">ทดสอบไมค์ (ลองดีดสาย)</span>
         <div className="test-row">
-          <button type="button" className="btn" aria-describedby="mic-test-label" onClick={() => (testing ? stop() : void start(micId))}>
-            {testing ? 'หยุด' : 'เริ่มทดสอบ'}
+          <button
+            type="button"
+            className={testing ? 'pill pill-line' : 'pill pill-primary'}
+            aria-describedby="mic-test-label"
+            onClick={() => (testing ? stop() : void start(micId))}
+          >
+            {testing ? 'หยุด' : 'ทดสอบ'}
           </button>
           <div className="meter" aria-hidden="true">
             <i ref={level} />
