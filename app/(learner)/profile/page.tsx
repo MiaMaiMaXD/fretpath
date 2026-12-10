@@ -6,6 +6,7 @@ import { GoalForm } from './GoalForm';
 import { MicSettings } from './MicSettings';
 import { NameEditor } from './NameEditor';
 import { PasswordReset } from './PasswordReset';
+import { GoogleLogo } from './icons';
 import { ToastProvider } from './Toast';
 import './profile.css';
 
@@ -55,9 +56,7 @@ export default async function ProfilePage() {
                 <dt>เข้าสู่ระบบด้วย:</dt>
                 <dd>
                   <span className="badge">
-                    <b className="g" aria-hidden="true">
-                      G
-                    </b>
+                    <GoogleLogo />
                     บัญชี Google
                   </span>
                 </dd>
