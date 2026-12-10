@@ -81,6 +81,9 @@
 .fp-prof .row dt { color: var(--ink); }
 .fp-prof .row dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
 .fp-prof .row dd.with-action { display: flex; align-items: center; gap: 20px; }
+/* "บัญชี Google" with the blue G, as before the redesign */
+.fp-prof .badge { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; padding: 2px 12px; border-radius: 999px; background: var(--tint); border: 1px solid var(--line); }
+.fp-prof .badge .g { color: #4285f4; font-weight: 700; }
 .fp-prof .row .stars { letter-spacing: .08em; font-weight: 600; }
 .fp-prof .row .icon-btn { width: 32px; height: 32px; border-radius: 6px; }
 .fp-prof .row .icon-btn svg { width: 16px; height: 16px; }
