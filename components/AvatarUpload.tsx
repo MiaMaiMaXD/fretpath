@@ -106,7 +106,7 @@ export function AvatarUpload({ userId, avatarUrl, initial }: Props) {
       </label>
       {url ? (
         <button type="button" disabled={busy} onClick={() => void onRemove()} className="link-btn">
-          ลบรูป
+          ลบรูปโปรไฟล์
         </button>
       ) : null}
       {error ? (

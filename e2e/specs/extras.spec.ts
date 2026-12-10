@@ -30,7 +30,7 @@ test('TC-AUTH-12 member uploads and removes avatar @regression', async ({ member
       memberPage.getByTestId('user-menu').getByRole('img', { name: 'รูปโปรไฟล์' }),
     ).toBeVisible();
 
-    await memberPage.getByRole('button', { name: 'ลบรูป' }).click();
+    await memberPage.getByRole('button', { name: 'ลบรูปโปรไฟล์' }).click();
     await expect(memberPage.getByRole('img', { name: 'รูปโปรไฟล์' })).toHaveCount(0);
     await memberPage.reload();
     await expect(memberPage.getByRole('img', { name: 'รูปโปรไฟล์' })).toHaveCount(0);
