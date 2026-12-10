@@ -45,7 +45,7 @@
 .fp-prof .icon-btn { width: 40px; height: 40px; flex: none; border-radius: 8px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); display: inline-grid; place-items: center; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
 .fp-prof .icon-btn svg { width: 20px; height: 20px; }
 .fp-prof .icon-btn:hover { background: var(--tint); }
-.fp-prof .link-btn { background: none; border: 0; padding: 2px 4px; color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+.fp-prof .link-btn { background: none; border: 0; padding: 2px 4px; color: #64748b; font-size: .85rem; font-weight: 600; } /* "ลบรูปโปรไฟล์" under the avatar (design "Card Setting list") */
 .fp-prof .link-btn:hover:not(:disabled) { color: #b91c1c; }
 .fp-prof .input { width: 100%; min-height: 42px; border: 1px solid var(--beige); border-radius: 8px; padding: 8px 12px; color: var(--ink); background: #fff; }
 .fp-prof .input::placeholder { color: #8391a5; }
