@@ -41,7 +41,7 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     // the answers cannot be sent before the chord has passed
     await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 0/2');
     await expect(page.getByRole('button', { name: 'ส่งคำตอบ' })).toBeDisabled();
-    await expect(page.getByTestId('pc-count')).toHaveText('0 / 1');
+    await expect(page.getByTestId('pc-count')).toHaveText('คะแนน: 0/1');
 
     await page.getByTestId('pc-start').click();
     await expect(page.getByTestId('pc-string-6')).toHaveAttribute('data-state', 'muted');
@@ -52,13 +52,56 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     await expect(page.getByTestId('pc-msg')).toHaveText('ถูกต้อง! ผ่านครบทุกคอร์ดแล้ว', { timeout: 20_000 });
     for (const s of [4, 3, 2, 1]) await expect(page.getByTestId(`pc-string-${s}`)).toHaveAttribute('data-state', 'ok');
     await expect(page.getByTestId('practical-passed')).toHaveText('ผ่าน');
-    await expect(page.getByTestId('pc-count')).toHaveText('1 / 1');
+    await expect(page.getByTestId('pc-count')).toHaveText('คะแนน: 1/1');
     await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 1/2');
 
     await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
     await expect(page.getByTestId('quiz-score')).toHaveText('100%');
     const attempts = await db.from('quiz_attempts').select('id').eq('user_id', member.id).eq('lesson_id', lessonId);
     expect(attempts.data).toHaveLength(1);
+  } finally {
+    await deleteCourse(courseId);
+  }
+});
+
+test('TC-QZ-31 "วัดเสียง": 5 s countdown, 5 s of listening, then the sensitivity is set automatically @regression', async ({ page, member }) => {
+  test.setTimeout(90_000);
+  const db = adminClient();
+  const courseId = await createCourse();
+  try {
+    const slug = `qa-${randomUUID().slice(0, 8)}`;
+    const lessonId = await createCompleteLesson(courseId, slug, 'บทวัดเสียง', true);
+    const pq = await db
+      .from('quiz_questions')
+      .insert({ lesson_id: lessonId, prompt: 'ดีดคอร์ด D', kind: 'practical', practical_chords: ['D'], sort_order: 2 })
+      .select('id')
+      .single();
+    if (pq.error) throw new Error(pq.error.message);
+    await db.from('enrollments').delete().eq('user_id', member.id);
+    const en = await db.from('enrollments').insert({ user_id: member.id, course_id: courseId });
+    if (en.error) throw new Error(en.error.message);
+    const pr = await db.from('lesson_progress').upsert({ user_id: member.id, lesson_id: lessonId, status: 'unlocked' });
+    if (pr.error) throw new Error(pr.error.message);
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(member.email, member.password);
+    await page.waitForURL(/\/dashboard/);
+    await page.goto(`/lessons/${slug}/quiz`);
+
+    await page.getByTestId('pc-measure').click();
+    const calib = page.getByTestId('pc-calib');
+    await expect(calib).toContainText('กรุณางดส่งเสียงและอยู่ในที่เงียบ');
+    await expect(page.getByRole('button', { name: /ยกเลิกการวัดเสียง/ })).toHaveText(/^\(\d\)$/);
+    // the start button waits while the room is measured
+    await expect(page.getByTestId('pc-start')).toBeDisabled();
+    await expect(calib).toContainText('กำลังวัดเสียงรบกวน', { timeout: 8_000 });
+    await expect(page.getByRole('button', { name: 'หยุด', exact: true })).toBeVisible();
+    await expect(calib).toContainText('ปรับความไวให้อัตโนมัติแล้ว', { timeout: 10_000 });
+    const gate = await page.locator('#pc-gate').inputValue();
+    await expect(page.getByText(`ความไวไมค์ (เกณฑ์เสียง ${gate} dB)`)).toBeVisible();
+    await expect(calib).toContainText(`เกณฑ์ ${gate} dB`);
+    await expect(page.getByTestId('pc-start')).toBeEnabled();
   } finally {
     await deleteCourse(courseId);
   }
