@@ -68,8 +68,14 @@ test('TC-QZ-21 passing score marks each answer without revealing the key and unl
     await expect(items.nth(i).getByText(/^(ถูก|ผิด)$/)).toBeVisible();
     await expect(items.nth(i).getByText('คำอธิบาย')).toHaveCount(0);
   }
-  await memberPage.getByRole('link', { name: 'ไปบทถัดไป' }).click();
-  await expect(memberPage).toHaveURL(new RegExp(`/lessons/${SECOND_LESSON}$`));
+  // passed: เรียนอีกครั้ง goes back to this lesson, ออก to the learning path (no "ไปบทถัดไป" any more)
+  await expect(memberPage.getByRole('link', { name: 'ไปบทถัดไป' })).toHaveCount(0);
+  const again = memberPage.getByRole('link', { name: 'เรียนอีกครั้ง' });
+  await expect(again).toHaveAttribute('href', new RegExp(`/lessons/${L1}$`));
+  await memberPage.getByRole('link', { name: 'ออก', exact: true }).click();
+  await expect(memberPage).toHaveURL(/\/path$/);
+  // the next lesson is unlocked on the path
+  expect(await new PathPage(memberPage).lessonState(SECOND_LESSON)).not.toBe('locked');
 });
 
 test('TC-QZ-26 retake keeps best score on the path @regression', async ({ memberPage, memberDb, adminDb }) => {
@@ -108,6 +114,7 @@ test('TC-QZ-27 last lesson shows course finished @regression', async ({ memberPa
   await expect(memberPage.getByTestId('quiz-score')).toHaveText('100%');
   await expect(memberPage.getByText('จบคอร์สแล้ว')).toBeVisible();
   await expect(memberPage.getByRole('link', { name: 'ไปบทถัดไป' })).toHaveCount(0);
+  await expect(memberPage.getByRole('link', { name: 'ออก', exact: true })).toBeVisible();
 });
 
 test('TC-QZ-23 network failure keeps answers and offers resend @smoke @regression', async ({ memberPage, adminDb }) => {
@@ -168,4 +175,23 @@ test('TC-QZ-22 double click submits once @smoke @regression', async ({ memberPag
 test('TC-QZ-28 locked quiz URL redirects to path @regression', async ({ memberPage }) => {
   await memberPage.goto(`/lessons/${SECOND_LESSON}/quiz`);
   await expect(memberPage).toHaveURL(new RegExp(`/path\\?locked=${SECOND_LESSON}$`));
+});
+
+test('TC-QZ-33 quiz inside the lesson: after passing, "เรียนอีกครั้ง" goes back to page 1 @regression', async ({ memberPage, adminDb }) => {
+  const quiz = new QuizPage(memberPage);
+  const answers = await buildAnswers(adminDb, await lessonIdBySlug(adminDb, L1), 3);
+  await memberPage.goto(`/lessons/${L1}`);
+  await memberPage.waitForLoadState('networkidle');
+  // walk the pages to the quiz intro
+  const start = memberPage.getByRole('button', { name: 'ทำแบบทดสอบ' });
+  for (let n = 0; n < 10 && !(await start.isVisible()); n++) {
+    await memberPage.getByRole('button', { name: 'ถัดไป', exact: true }).click();
+  }
+  await start.click();
+  await quiz.answerByText(await choiceTexts(adminDb, answers));
+  await quiz.submit();
+  await expect(memberPage.getByText('ผ่าน', { exact: true })).toBeVisible();
+  await memberPage.getByRole('button', { name: 'เรียนอีกครั้ง' }).click();
+  await expect(memberPage.getByText(/^หน้า 1\/\d+$/)).toBeVisible();
+  await expect(memberPage).toHaveURL(new RegExp(`/lessons/${L1}$`));
 });

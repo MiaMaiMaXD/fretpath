@@ -40,6 +40,7 @@
 .lv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .lv-chip { font-size: .78rem; padding: 3px 10px; border-radius: 999px; background: #f1f5f9; color: var(--lv-muted); }
 .lv-chip.pass { background: #dcfce7; color: #047857; font-weight: 600; }
+.lv-chip.practical { display: inline-flex; align-items: center; gap: 6px; background: #d97706; color: #fff; font-weight: 600; } /* "แบบทดสอบปฏิบัติ" (design orange with white text) */
 .lv-badge { margin-left: auto; font-size: .78rem; font-weight: 600; padding: 3px 12px; border-radius: 999px; background: #fef3c7; color: #b45309; }
 .lv-title { margin: 0; font-size: 1.35rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .lv-summary { margin: 6px 0 0; color: #8a97aa; }
@@ -120,7 +121,7 @@
 .lv-choices.result li.correct small { color: #059669; }
 .lv-choices.result li.chosen small { color: #dc2626; }
 .lv-explain { margin: 10px 0 0; font-size: .85rem; color: #475569; }
-.lv-done { margin: 0; font-weight: 700; color: #059669; }
+.lv-done { margin: 0; font-weight: 700; color: #059669; flex-basis: 100%; text-align: center; } /* its own line above เรียนอีกครั้ง / ออก */
 .lv-solo { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; color: #1e293b; }
 .lv-back { align-self: flex-start; color: #cbd5e1; text-decoration: none; font-size: .9rem; }
 .lv-back:hover { color: #fff; text-decoration: underline; }
@@ -238,15 +239,21 @@
 .pc-chord.ok { color: #10b981; }
 .pc-bar { position: relative; width: 100%; height: 12px; margin-top: 10px; border-radius: 999px; background: #fff; overflow: hidden; }
 .pc-bar-fill { height: 100%; border-radius: 999px; background: #10b981; transition: width .15s; }
-.pc-msg { margin: 0; min-height: 4.2em; text-align: center; font-size: .9rem; color: #dbe3ef; }
+.pc-msg { margin: 0; min-height: 3.2em; text-align: center; font-size: 1.25rem; font-weight: 600; line-height: 1.5; color: #f1f5f9; } /* bigger: the learner reads it while playing (2026-12-14) */
 .pc-msg.ok { color: #34d399; font-weight: 600; }
 .pc-msg.bad { color: #fca5a5; font-weight: 600; }
+/* every chord passed: just the words, big and green, instead of a "ผ่าน" button */
+.pc-msg.all-done { min-height: 0; color: #34d399; font-size: 1.5rem; font-weight: 700; }
 .pc-btn { margin: 0; min-width: 98px; padding: 8px 26px; border: 0; border-radius: 999px; background: #d97706; color: #fff; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
 .pc-btn:hover:not(:disabled) { background: #e38b12; }
 .pc-btn:disabled { background: #64748b; cursor: not-allowed; }
 .pc-btn.stop { background: #64748b; }
 .pc-btn.stop:hover { background: #475569; }
 .pc-btn.ok { background: #047857; cursor: default; }
+/* after a passed chord (not the last): ลองอีกครั้ง (same chord) + ต่อไป (next chord) */
+.pc-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pc-btn.again { background: #64748b; }
+.pc-btn.again:hover:not(:disabled) { background: #475569; }
 .pc-again { background: none; border: 0; padding: 0; font: inherit; font-size: .82rem; color: #cbd5e1; text-decoration: underline; cursor: pointer; }
 .pc-error { margin: 0; padding: 8px 12px; border-radius: 8px; background: #fee2e2; color: #b91c1c; font-size: .88rem; font-weight: 600; }
 
@@ -259,7 +266,10 @@
 .pc-measure:disabled { background: #64748b; cursor: not-allowed; }
 .pc-measure.stop { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 .pc-measure.stop:hover { background: #e2e8f0; }
-.pc-calib { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #2a3a5a; font-size: .9rem; color: #fde68a; }
+.pc-calib { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 8px 10px 14px; border-radius: 10px; background: #2a3a5a; font-size: .9rem; color: #fde68a; }
+.pc-calib p { flex: 1; margin: 0; min-width: 0; }
+.pc-calib-x { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #cbd5e1; cursor: pointer; }
+.pc-calib-x:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .pc-calib.measuring { color: #fff; }
 .pc-calib.done { color: #34d399; }
 .pc-gate input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; margin: 6px 0;
@@ -281,7 +291,7 @@
   .pc-row-n { font-size: 1.25rem; }
   .pc-row-mark { width: 40px; height: 26px; }
   .pc-chord { font-size: 2.8rem; }
-  .pc-msg { min-height: 0; }
+  .pc-msg { min-height: 0; font-size: 1.08rem; }
   .pc-head { padding: 2px 6px 0; }
   .pc-gate { padding-left: 6px; padding-right: 6px; }
 }

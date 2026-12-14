@@ -9,12 +9,10 @@ import { PracticalGuide } from './PracticalGuide';
 
 type Check = { step: number; wrong: { string: number; heard: number; expected: number } | null };
 const FRESH: Check = { step: 0, wrong: null };
-/** pause on a passed chord before moving to the next one (the microphone keeps listening) */
-const NEXT_CHORD_MS = 1500;
 
 const GATE_MIN = -60;
 const GATE_MAX = -20;
-/** "วัดเสียง": wait this long for the room to go quiet, then listen this long (seconds) */
+/** "ปรับความไวอัตโนมัติ": wait this long for the room to go quiet, then listen this long (seconds) */
 const QUIET_COUNTDOWN = 5;
 const MEASURE_SECONDS = 5;
 /** the gate is set this far above the loudest steady background noise */
@@ -79,7 +77,7 @@ function StatusIcon({ state }: { state: string }) {
 /**
  * The practical question (design "Learning" — แบบทดสอบ, 2026-12-13): hold each chord and pluck its strings one at
  * a time, thick to thin. The instructor's string-by-string verifier (lib/audio/verifier.ts) judges every 50 ms
- * tick in the browser; no audio leaves the device. "วัดเสียง" listens to the quiet room for 5 s (after a 5 s
+ * tick in the browser; no audio leaves the device. "ปรับความไวอัตโนมัติ" listens to the quiet room for 5 s (after a 5 s
  * countdown) and sets the sensitivity just above the background noise. `onPassed` fires once every chord has passed.
  */
 export function PracticalCheck({
@@ -123,7 +121,9 @@ export function PracticalCheck({
   const played = playedStrings(target);
   const chordDone = check.step >= played.length;
   const allDone = chordDone && index === last;
-  const passedCount = index + (chordDone ? 1 : 0);
+  // a chord passed once stays counted, also while the learner tries it again
+  const [reached, setReached] = useState(passed ? chords.length : 0);
+  const passedCount = Math.max(reached, index + (chordDone ? 1 : 0));
   const current = played[check.step];
   const calibrating = calib.phase === 'countdown' || calib.phase === 'measuring';
 
@@ -149,19 +149,21 @@ export function PracticalCheck({
     setCheck(FRESH);
   }
 
-  // a passed chord: the last one finishes the question, otherwise move on to the next chord
+  // a passed chord releases the microphone: the last one finishes the question; any other waits for
+  // "ต่อไป" (next chord) or "ลองอีกครั้ง" (the same chord again) — design 2026-12-14
   useEffect(() => {
     if (!chordDone) return;
-    if (index === last) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- releasing the microphone
-      stop();
-      if (!passed) onPassedRef.current();
-      return;
-    }
-    const t = window.setTimeout(() => goTo(index + 1), NEXT_CHORD_MS);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- goTo only touches refs and setters
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- releasing the microphone
+    stop();
+    setReached((r) => Math.max(r, index + 1));
+    if (index === last && !passed) onPassedRef.current();
   }, [chordDone, index, last, passed]);
+
+  /** "ต่อไป" / "ลองอีกครั้ง" after a passed chord: go to that chord and listen again straight away. */
+  function playChord(i: number) {
+    goTo(i);
+    void start();
+  }
 
   /** Open the microphone; null (and a message) when it cannot be used. */
   async function openMic(): Promise<{ ctx: AudioContext; analyser: AnalyserNode } | null> {
@@ -207,7 +209,7 @@ export function PracticalCheck({
     setRunning(true);
   }
 
-  /** "วัดเสียง": 5 s to go quiet, 5 s of listening, then the gate goes just above the background noise. */
+  /** "ปรับความไวอัตโนมัติ": 5 s to go quiet, 5 s of listening, then the gate goes just above the background noise. */
   function calibrate() {
     let left = QUIET_COUNTDOWN;
     setError(null);
@@ -316,21 +318,32 @@ export function PracticalCheck({
           >
             <div className="pc-bar-fill" style={{ width: `${fillPct}%` }} />
           </div>
-          <p role="status" aria-live="polite" className={`pc-msg ${chordDone ? 'ok' : check.wrong ? 'bad' : ''}`} data-testid="pc-msg">
+          <p
+            role="status"
+            aria-live="polite"
+            className={`pc-msg ${allDone ? 'all-done' : chordDone ? 'ok' : check.wrong ? 'bad' : ''}`}
+            data-testid="pc-msg"
+          >
             {chordDone
               ? allDone
                 ? `ถูกต้อง! ผ่านครบทุกคอร์ดแล้ว`
-                : `ถูกต้อง! คอร์ด ${target} ผ่านครบทุกสาย ต่อไปคอร์ด ${chords[index + 1]}`
+                : `ถูกต้อง! คอร์ด ${target} ผ่านแล้ว`
               : check.wrong
                 ? `สาย ${check.wrong.string}: ได้ยินเสียง ${midiName(check.wrong.heard)} แต่ควรเป็น ${midiName(check.wrong.expected)} — ตรวจตำแหน่งนิ้ว แล้วดีดสายนี้ใหม่`
                 : running && current
                   ? `จับคอร์ด ${target} ค้างไว้ แล้วดีดสาย ${current.string}`
                   : `กด "เริ่ม" แล้วดีดทีละสาย จากสายหนา (สาย 6) ไปสายบาง (สาย 1)`}
           </p>
-          {allDone ? (
-            <p className="pc-btn ok" data-testid="practical-passed">
-              ผ่าน
-            </p>
+          {/* the last chord passed: the message above says so, no "ผ่าน" button (2026-12-14) */}
+          {allDone ? null : chordDone ? (
+            <div className="pc-next">
+              <button type="button" className="pc-btn again" onClick={() => playChord(index)} data-testid="pc-retry">
+                ลองอีกครั้ง
+              </button>
+              <button type="button" className="pc-btn" onClick={() => playChord(index + 1)} data-testid="pc-next">
+                ต่อไป
+              </button>
+            </div>
           ) : running ? (
             <button type="button" className="pc-btn stop" onClick={stop} data-testid="pc-stop">
               หยุด
@@ -359,7 +372,7 @@ export function PracticalCheck({
             ความไวไมค์ (เกณฑ์เสียง {gateDb} dB)
           </label>
           {calib.phase === 'countdown' ? (
-            <button type="button" className="pc-measure" onClick={cancelCalibration} aria-label={`ยกเลิกการวัดเสียง (เริ่มใน ${calib.left} วินาที)`}>
+            <button type="button" className="pc-measure" onClick={cancelCalibration} aria-label={`ยกเลิกการปรับความไวอัตโนมัติ (เริ่มใน ${calib.left} วินาที)`}>
               ({calib.left})
             </button>
           ) : calib.phase === 'measuring' ? (
@@ -368,18 +381,28 @@ export function PracticalCheck({
             </button>
           ) : (
             <button type="button" className="pc-measure" onClick={calibrate} disabled={running} data-testid="pc-measure">
-              วัดเสียง
+              ปรับความไวอัตโนมัติ
             </button>
           )}
         </div>
         {calib.phase !== 'idle' ? (
-          <p className={`pc-calib ${calib.phase}`} role="status" aria-live="polite" data-testid="pc-calib">
-            {calib.phase === 'countdown'
-              ? `กรุณางดส่งเสียงและอยู่ในที่เงียบ ๆ ระบบจะเริ่มวัดเสียงรบกวนใน ${calib.left} วินาที`
-              : calib.phase === 'measuring'
-                ? `กำลังวัดเสียงรบกวน… อย่าดีดหรือพูด อีก ${calib.left} วินาที`
-                : `ปรับความไวให้อัตโนมัติแล้ว: เกณฑ์ ${calib.gateDb} dB (เสียงรบกวนในห้อง ${calib.noiseDb} dB)`}
-          </p>
+          <div className={`pc-calib ${calib.phase}`} data-testid="pc-calib">
+            <p role="status" aria-live="polite">
+              {calib.phase === 'countdown'
+                ? `กรุณางดส่งเสียงและอยู่ในที่เงียบ ๆ ระบบจะเริ่มวัดเสียงรบกวนใน ${calib.left} วินาที`
+                : calib.phase === 'measuring'
+                  ? `กำลังวัดเสียงรบกวน… อย่าดีดหรือพูด อีก ${calib.left} วินาที`
+                  : `ปรับความไวให้อัตโนมัติแล้ว: เกณฑ์ ${calib.gateDb} dB (เสียงรบกวนในห้อง ${calib.noiseDb} dB)`}
+            </p>
+            {/* the result can be closed once it has been read (2026-12-14) */}
+            {calib.phase === 'done' ? (
+              <button type="button" className="pc-calib-x" aria-label="ปิดข้อความ" onClick={() => setCalib({ phase: 'idle' })} data-testid="pc-calib-close">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            ) : null}
+          </div>
         ) : null}
         <input
           id="pc-gate"
@@ -406,7 +429,7 @@ export function PracticalCheck({
               ? `ระดับเสียงตอนนี้ ${Math.round(levelDb)} dB`
               : `ระดับเสียงตอนนี้ ${Math.round(levelDb)} dB: ${levelDb >= gateDb ? 'ดังพอ กำลังฟัง' : 'เบากว่าเกณฑ์ ยังไม่ฟัง'}`}
         </p>
-        <p className="pc-gate-hint">ถ้าห้องมีเสียงรบกวนจนระบบฟังตลอด ให้เลื่อนไปทางขวา ถ้าดีดแล้วระบบไม่ฟัง ให้เลื่อนไปทางซ้าย หรือกด “วัดเสียง” ให้ระบบตั้งให้</p>
+        <p className="pc-gate-hint">ถ้าห้องมีเสียงรบกวนจนระบบฟังตลอด ให้เลื่อนไปทางขวา ถ้าดีดแล้วระบบไม่ฟัง ให้เลื่อนไปทางซ้าย หรือกด “ปรับความไวอัตโนมัติ” ให้ระบบตั้งให้</p>
       </section>
     </div>
   );

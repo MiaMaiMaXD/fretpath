@@ -470,9 +470,9 @@ export function LessonEditor(props: Props) {
   );
 }
 
+/** Chords show (and are saved) in the order they were picked, not the chip order (2026-12-14). */
 function ChordPicker({ value, onChange }: { value: ChordName[]; onChange: (v: ChordName[]) => void }) {
-  const toggle = (c: ChordName) =>
-    onChange(value.includes(c) ? value.filter((x) => x !== c) : CHORD_NAMES.filter((x) => x === c || value.includes(x)));
+  const toggle = (c: ChordName) => onChange(value.includes(c) ? value.filter((x) => x !== c) : [...value, c]);
   return (
     <fieldset className="fld chords">
       <legend>เลือกคอร์ดตัวอย่าง</legend>
