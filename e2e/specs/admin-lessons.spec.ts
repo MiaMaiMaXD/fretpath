@@ -133,3 +133,48 @@ test('TC-ADM-08 lesson editor validation keeps values and saves nothing @regress
     await deleteCourse(courseId);
   }
 });
+
+test('TC-ADM-21 "กลับ" asks to save the draft: Escape stays, ไม่บันทึก leaves unsaved, บันทึกแบบร่าง saves @regression', async ({ adminPage }) => {
+  const courseId = await createCourse();
+  try {
+    const lessonId = await createCompleteLesson(courseId, `qa-${randomUUID().slice(0, 8)}`, 'บทเดิม', false);
+    const edit = new LessonEditorPage(adminPage);
+    const back = adminPage.getByTestId('le-exit');
+    const title = adminPage.getByLabel('ชื่อบทเรียน', { exact: true });
+
+    // nothing changed: straight back to the list
+    await edit.goto(lessonId);
+    await expect(back).toHaveText(/กลับ/);
+    await back.click();
+    await expect(adminPage).toHaveURL(new RegExp(`/admin/lessons\\?course=${courseId}$`));
+
+    // changed: the popup asks; Escape just closes it
+    await edit.goto(lessonId);
+    await title.fill('บทแก้ไม่บันทึก');
+    await back.click();
+    const dialog = adminPage.getByRole('dialog', { name: 'ต้องการบันทึกแบบร่างหรือไม่?' });
+    await expect(dialog).toBeVisible();
+    await adminPage.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(adminPage).toHaveURL(new RegExp(`/admin/lessons/${lessonId}$`));
+
+    // ไม่บันทึก: back to the list, nothing saved
+    await back.click();
+    await dialog.getByRole('button', { name: 'ไม่บันทึก' }).click();
+    await expect(adminPage).toHaveURL(new RegExp(`/admin/lessons\\?course=${courseId}$`));
+    const unsaved = await adminClient().from('lessons').select('title').eq('id', lessonId).single();
+    expect(unsaved.error).toBeNull();
+    expect(unsaved.data?.title).toBe('บทเดิม');
+
+    // บันทึกแบบร่าง: saved as a draft, then back to the list
+    await edit.goto(lessonId);
+    await title.fill('บทแก้บันทึกแล้ว');
+    await back.click();
+    await dialog.getByRole('button', { name: 'บันทึกแบบร่าง' }).click();
+    await expect(adminPage).toHaveURL(new RegExp(`/admin/lessons\\?course=${courseId}$`));
+    await edit.goto(lessonId);
+    await expect(title).toHaveValue('บทแก้บันทึกแล้ว');
+  } finally {
+    await deleteCourse(courseId);
+  }
+});

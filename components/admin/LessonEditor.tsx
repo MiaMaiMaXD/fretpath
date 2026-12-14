@@ -31,6 +31,7 @@ type Modal =
   | { kind: 'unpublish' }
   | { kind: 'delete-page'; index: number }
   | { kind: 'delete-question'; index: number }
+  | { kind: 'leave' }
   | null;
 
 let seq = 0;
@@ -117,14 +118,24 @@ export function LessonEditor(props: Props) {
     setMsg({ ok: false, text: res.message ?? fallback, list: res.problems });
   }
 
-  /** "บันทึกแบบร่างและออก": save the draft when something changed, then back to the lesson list. */
-  function saveAndExit() {
-    const listUrl = `/admin/lessons?course=${props.courseId}`;
+  const listUrl = `/admin/lessons?course=${props.courseId}`;
+
+  /** "กลับ" (design "Lesson Edit 34/35", 2026-12-14): nothing changed → straight back to the lesson list;
+   *  otherwise ask "ต้องการบันทึกแบบร่างหรือไม่?" (บันทึกแบบร่าง / ไม่บันทึก). */
+  function back() {
     if (!dirty) return router.push(listUrl);
+    setModal({ kind: 'leave' });
+  }
+
+  /** "บันทึกแบบร่าง" in that popup: save the draft, then back to the lesson list. */
+  function saveAndExit() {
     const snapshot = state;
     start(async () => {
       const res = await saveLessonEditor(props.lessonId, snapshot, 'draft');
-      if (!res.ok) return fail(res, 'บันทึกไม่สำเร็จ');
+      if (!res.ok) {
+        setModal(null);
+        return fail(res, 'บันทึกไม่สำเร็จ');
+      }
       settle(snapshot, res);
       router.push(listUrl);
     });
@@ -151,6 +162,7 @@ export function LessonEditor(props: Props) {
 
   function confirmModal() {
     if (!modal) return;
+    if (modal.kind === 'leave') return saveAndExit();
     if (modal.kind === 'delete-question') {
       // removed on screen; saved (and checked against learners' answers) with the next save
       setQuestions((qs) => qs.filter((_, i) => i !== modal.index));
@@ -277,8 +289,8 @@ export function LessonEditor(props: Props) {
 
       <div className="le-grid">
         <div className="le-side-col">
-        <button type="button" className="pill amber wide le-exit" onClick={saveAndExit} disabled={pending} data-testid="le-exit">
-          ‹ บันทึกแบบร่างและออก
+        <button type="button" className="pill amber wide le-exit" onClick={back} disabled={pending} data-testid="le-exit">
+          ‹ กลับ
         </button>
         <aside className="le-side card" aria-labelledby="le-pages-h">
           <h2 id="le-pages-h">จัดการบทเรียน</h2>
@@ -439,9 +451,27 @@ export function LessonEditor(props: Props) {
       <ConfirmDialog
         open={modal !== null}
         pending={pending}
-        onCancel={() => setModal(null)}
+        onCancel={
+          modal?.kind === 'leave'
+            ? // ไม่บันทึก: leave without saving (Escape / backdrop just close the popup, see onDismiss)
+              () => {
+                setModal(null);
+                router.push(listUrl);
+              }
+            : () => setModal(null)
+        }
         onConfirm={confirmModal}
-        {...(modal?.kind === 'delete-page'
+        {...(modal?.kind === 'leave'
+          ? {
+              title: 'ต้องการบันทึกแบบร่างหรือไม่?',
+              detail: 'คุณต้องการจะบันทึกการเปลี่ยนแปลงและออกหรือไม่',
+              confirmLabel: 'บันทึกแบบร่าง',
+              tone: 'primary' as const,
+              icon: 'check' as const,
+              cancelLabel: 'ไม่บันทึก',
+              onDismiss: () => setModal(null),
+            }
+          : modal?.kind === 'delete-page'
           ? {
               title: 'คุณต้องการจะลบหรือไม่?',
               detail:

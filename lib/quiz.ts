@@ -26,6 +26,13 @@ export type QuizResult = {
   next_lesson_slug: string | null;
   /** attempts left today after this one; null = unlimited */
   attempts_left?: number | null;
+  /** points scored: right choice answers + the practical question's chords once it has passed (2026-12-14) */
+  points?: number;
+  /** choice questions + the practical question's chords */
+  max_points?: number;
+  /** how many of max_points are the practical question's chords (0 = no practical part) */
+  practical_points?: number;
+  practical_passed?: boolean;
   results: QuizQuestionResult[];
 };
 

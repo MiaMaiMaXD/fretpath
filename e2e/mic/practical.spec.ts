@@ -39,7 +39,8 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     await page.getByRole('radiogroup', { name: 'ข้อ 1', exact: true }).getByRole('radio', { name: 'ถูก' }).check();
 
     // the answers cannot be sent before the chord has passed
-    await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 0/2');
+    // while answering the chip counts the choice questions only; the practical part has its own chip
+    await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 0/1');
     await expect(page.getByRole('button', { name: 'ส่งคำตอบ' })).toBeDisabled();
     await expect(page.getByTestId('pc-count')).toHaveText('คะแนน: 0/1');
 
@@ -54,10 +55,14 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     // no "ผ่าน" button any more: the message itself is the finish
     await expect(page.getByRole('button', { name: 'ผ่าน', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('pc-count')).toHaveText('คะแนน: 1/1');
-    await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 1/2');
+    await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 0/1');
 
     await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
     await expect(page.getByTestId('quiz-score')).toHaveText('100%');
+    // the result counts every point: 1 choice + 1 chord (D) = 2/2, and shows the practical part
+    await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 2/2');
+    await expect(page.getByTestId('practical-result')).toContainText('ให้ดีดคอร์ดทีละสาย D');
+    await expect(page.getByTestId('practical-result')).toContainText('ผ่าน 1/1');
     const attempts = await db.from('quiz_attempts').select('id').eq('user_id', member.id).eq('lesson_id', lessonId);
     expect(attempts.data).toHaveLength(1);
   } finally {

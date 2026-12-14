@@ -24,7 +24,8 @@ export async function submitQuiz(
     // same rule as the quiz loader: a practical question counts once it has a known chord
     if ((practical.data ?? []).some((q) => q.practical_chords.some(isChordName))) return { ok: false, code: 'PRACTICAL_NOT_PASSED' };
   }
-  const { data, error } = await supabase.rpc('submit_quiz', { p_lesson_id: lessonId, p_answers: answers });
+  // practicalPassed also scores the practical question's chords (one point each) in submit_quiz
+  const { data, error } = await supabase.rpc('submit_quiz', { p_lesson_id: lessonId, p_answers: answers, p_practical_passed: practicalPassed });
   if (error) return { ok: false, code: errorCodeFrom(error) };
   // not the quiz page itself: refreshing it here would swap the result for the "come back tomorrow" box
   // after the last attempt of the day. It is rendered per request, so the next visit is up to date.
