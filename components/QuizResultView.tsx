@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import type { QuizQuestion, QuizResult } from '@/lib/quiz';
+import type { PracticalQuestion, QuizQuestion, QuizResult } from '@/lib/quiz';
 import { RetryCountdown } from './RetryCountdown';
 
 export function QuizResultView({
   result,
   slug,
   onRestart,
+  practical = null,
   questions,
   onRetry,
 }: {
@@ -15,6 +16,8 @@ export function QuizResultView({
   slug?: string;
   /** inside the lesson viewer: go to its first page in place (a link to the same URL would not move) */
   onRestart?: () => void;
+  /** the microphone question, shown under the choice results (design 2026-12-14) */
+  practical?: PracticalQuestion | null;
   questions: QuizQuestion[];
   onRetry: () => void;
 }) {
@@ -24,6 +27,8 @@ export function QuizResultView({
   // Move focus to the score so screen-reader and keyboard users land on the result.
   useEffect(() => scoreRef.current?.focus(), []);
   const byQuestion = new Map(result.results.map((r) => [r.question_id, r]));
+  // the answers can only be sent once the practical part has passed, so a result with one has it passed
+  const practicalPassed = result.practical_passed ?? Boolean(practical);
   return (
     <div className="lv-result">
       <div className={`lv-score ${result.passed ? 'pass' : 'fail'}`}>
@@ -63,6 +68,36 @@ export function QuizResultView({
           );
         })}
       </ol>
+      {practical ? (
+        <section className="lv-practical-result" aria-label="ผลข้อปฏิบัติ" data-testid="practical-result">
+          <div className="lv-pr-head">
+            <span className="lv-chip amber practical">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 18V5l11-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="17" cy="16" r="3" />
+              </svg>
+              ข้อปฏิบัติ
+            </span>
+            <span className="lv-pr-title">ให้ดีดคอร์ดทีละสาย {practical.chords.join(', ')}</span>
+            <span className={`lv-pr-badge${practicalPassed ? '' : ' bad'}`}>
+              {practicalPassed ? 'ผ่าน' : 'ไม่ผ่าน'} {practicalPassed ? practical.chords.length : 0}/{practical.chords.length}
+            </span>
+          </div>
+          <ul className="lv-pr-chords">
+            {practical.chords.map((c) => (
+              <li key={c} className={practicalPassed ? 'ok' : ''}>
+                {c}
+                {practicalPassed ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-label="ผ่าน">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <div className="lv-actions center">
         {result.passed ? (
           // passed (design 2026-12-14): เรียนอีกครั้ง back to the lesson's first page, ออก to the learning path

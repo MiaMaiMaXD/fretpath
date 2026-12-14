@@ -18,17 +18,25 @@ export function ConfirmDialog({
   pending = false,
   onConfirm,
   onCancel,
+  cancelLabel = 'ยกเลิก',
+  onDismiss,
 }: {
   open: boolean;
   title: string;
   detail?: string;
   confirmLabel?: string;
   tone?: ConfirmTone;
-  icon?: 'trash' | 'pause' | 'send';
+  icon?: 'trash' | 'pause' | 'send' | 'check';
   pending?: boolean;
   onConfirm: () => void;
+  /** the second button */
   onCancel: () => void;
+  /** the second button's text (default "ยกเลิก") */
+  cancelLabel?: string;
+  /** Escape / backdrop: just close. Defaults to onCancel; set it when the second button does something (e.g. "ไม่บันทึก"). */
+  onDismiss?: () => void;
 }) {
+  const dismiss = onDismiss ?? onCancel;
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -44,11 +52,11 @@ export function ConfirmDialog({
       aria-labelledby="fp-confirm-title"
       onCancel={(e) => {
         e.preventDefault();
-        if (!pending) onCancel();
+        if (!pending) dismiss();
       }}
       onClick={(e) => {
-        // click on the backdrop (outside the card) cancels
-        if (e.target === ref.current && !pending) onCancel();
+        // click on the backdrop (outside the card) closes
+        if (e.target === ref.current && !pending) dismiss();
       }}
     >
       <div className="card">
@@ -62,7 +70,7 @@ export function ConfirmDialog({
             {pending ? 'กำลังทำ…' : confirmLabel}
           </button>
           <button type="button" className="cancel" onClick={onCancel} disabled={pending} autoFocus>
-            ยกเลิก
+            {cancelLabel}
           </button>
         </div>
       </div>
@@ -86,6 +94,12 @@ const ICONS = {
   send: (
     <svg viewBox="0 0 24 24" fill="currentColor">
       <path d="M21 3 3 10.5l7 2.5 2.5 7z" />
+    </svg>
+  ),
+  check: (
+    <svg {...svg}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M7.5 12.5l3 3 6-6.5" />
     </svg>
   ),
 };

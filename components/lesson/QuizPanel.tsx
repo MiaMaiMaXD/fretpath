@@ -73,7 +73,7 @@ export function QuizPanel({
         {pageLabel ? <span className="lv-chip">{pageLabel}</span> : null}
         {quiz.practical ? <PracticalBadge /> : null}
         <span className="lv-chip pass">เกณฑ์คะแนนผ่าน {quiz.passScore}%</span>
-        <span className="lv-badge">กำลังเรียน</span>
+        {/* no "กำลังเรียน" on the quiz intro (2026-12-14): it said nothing new before the quiz */}
       </div>
       <hr />
       <p className="lv-kicker">แบบทดสอบ บทที่ {quiz.lessonNo}</p>

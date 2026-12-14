@@ -72,9 +72,13 @@ export function QuizForm({
   const [pending, startTransition] = useTransition();
   const inFlight = useRef(false);
 
-  // the practical question counts as one point once it has passed (design: คะแนน 2/2 with one choice question)
-  const correct = (result ? result.results.filter((r) => r.is_correct).length : 0) + (practical && practicalPassed ? 1 : 0);
-  const total = questions.length + (practical ? 1 : 0);
+  // Score chip (2026-12-14): while answering it counts the choice questions only (the practical part has its own
+  // "คะแนน: 0/4" chip); the result counts every point — one per choice question plus one per chord, e.g. 9/9.
+  const chordPoints = practical ? practical.chords.length : 0;
+  const correct = result
+    ? (result.points ?? result.results.filter((r) => r.is_correct).length + (result.practical_passed ? chordPoints : 0))
+    : 0;
+  const total = result ? (result.max_points ?? questions.length + chordPoints) : questions.length;
   const locked = Boolean(practical) && !practicalPassed;
 
   // bring back answers picked before กลับ / leaving the page (after hydration: storage is client-only)
@@ -142,6 +146,7 @@ export function QuizForm({
           result={result}
           slug={slug}
           onRestart={onRestart}
+          practical={practical}
           questions={questions}
           onRetry={() => {
             setAnswers({});

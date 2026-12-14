@@ -272,10 +272,11 @@ export function PracticalCheck({
         <h3 className="pc-prompt" title={prompt}>
           ให้ดีดคอร์ดทีละสาย {chords.join(', ')}
         </h3>
+        {/* "i" first, the score chip at the far right (design "Chord Card", 2026-12-14) */}
+        <PracticalGuide />
         <span className={`pc-count ${allDone ? 'ok' : ''}`} data-testid="pc-count" aria-label={`ผ่าน ${passedCount} จาก ${chords.length} คอร์ด`}>
           คะแนน: {passedCount}/{chords.length}
         </span>
-        <PracticalGuide />
       </div>
 
       <section className="pc-box pc-check" aria-label="ตรวจทีละสาย">

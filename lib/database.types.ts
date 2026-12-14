@@ -465,7 +465,7 @@ isOneToOne: false
 { Args: { "p_course": string,"p_names": (string)[],"p_sizes": (number)[] }; Returns: undefined
                            },
 "submit_quiz":
-{ Args: { "p_answers": Json,"p_lesson_id": string }; Returns: Json
+{ Args: { "p_answers": Json,"p_lesson_id": string,"p_practical_passed"?: boolean }; Returns: Json
                            }
           }
           Enums: {
