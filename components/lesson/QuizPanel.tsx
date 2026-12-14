@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { QuizForm } from '@/components/QuizForm';
 import { RetryCountdown } from '@/components/RetryCountdown';
+import { PracticalBadge } from './PracticalBadge';
 import type { PracticalQuestion, QuizQuestion } from '@/lib/quiz';
 
 export type LearnerQuiz = {
@@ -31,6 +32,7 @@ export function QuizPanel({
   start = 'intro',
   onBack,
   backHref,
+  onRestart,
 }: {
   quiz: LearnerQuiz;
   /** e.g. "หน้า 3/3" on the intro */
@@ -40,6 +42,8 @@ export function QuizPanel({
   onBack?: () => void;
   /** intro กลับ on the standalone quiz page */
   backHref?: string;
+  /** "เรียนอีกครั้ง" inside a lesson: back to its first page (the standalone quiz page links to the lesson instead) */
+  onRestart?: () => void;
 }) {
   const [step, setStep] = useState(start);
   // the practical question stays passed for this visit (e.g. after กลับ to the intro, or a retry)
@@ -51,6 +55,8 @@ export function QuizPanel({
     return (
       <QuizForm
         lessonId={quiz.lessonId}
+        slug={quiz.slug}
+        onRestart={onRestart}
         questions={quiz.questions}
         practical={quiz.practical}
         practicalPassed={practicalPassed}
@@ -65,6 +71,7 @@ export function QuizPanel({
     <div className="lv-quiz-intro">
       <div className="lv-meta">
         {pageLabel ? <span className="lv-chip">{pageLabel}</span> : null}
+        {quiz.practical ? <PracticalBadge /> : null}
         <span className="lv-chip pass">เกณฑ์คะแนนผ่าน {quiz.passScore}%</span>
         <span className="lv-badge">กำลังเรียน</span>
       </div>

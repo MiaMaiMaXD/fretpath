@@ -8,6 +8,7 @@ import { StringPlayer, useAudioSupported } from '@/components/StringPlayer';
 import { YouTubeEmbed } from '@/components/YouTubeEmbed';
 import { chordFrequencies, fingerGuide, type ChordName } from '@/lib/audio/chords';
 import { getAudioContext, pluck } from '@/lib/audio/strings';
+import { PracticalBadge } from './PracticalBadge';
 import { QuizPanel, type LearnerQuiz } from './QuizPanel';
 import './lesson-viewer.css';
 
@@ -115,14 +116,21 @@ export function LessonViewer({
 
       <section className="lv-card lv-main" aria-live="polite">
         {page?.kind === 'quiz' && mode === 'learner' && quiz ? (
-          <QuizPanel quiz={quiz} pageLabel={`หน้า ${i + 1}/${pages.length}`} onBack={i > 0 ? () => setI(i - 1) : undefined} />
+          <QuizPanel
+            quiz={quiz}
+            pageLabel={`หน้า ${i + 1}/${pages.length}`}
+            onBack={i > 0 ? () => setI(i - 1) : undefined}
+            onRestart={() => setI(0)}
+          />
         ) : (
           <>
             <div className="lv-meta">
               <span className="lv-chip">
                 หน้า {pages.length ? i + 1 : 0}/{pages.length}
               </span>
-              <span className="lv-chip pass">เกณฑ์คะแนนผ่าน {passScore}%</span>
+              {/* the pass mark and the practical badge belong to the end-of-lesson quiz only (2026-12-14) */}
+              {page?.kind === 'quiz' && questions.some((q) => q.kind !== 'choice') ? <PracticalBadge /> : null}
+              {page?.kind === 'quiz' ? <span className="lv-chip pass">เกณฑ์คะแนนผ่าน {passScore}%</span> : null}
               <span className="lv-badge">{mode === 'preview' ? 'ตัวอย่าง' : 'กำลังเรียน'}</span>
             </div>
             <hr />

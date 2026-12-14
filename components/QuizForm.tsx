@@ -41,6 +41,8 @@ function writeDraft(lessonId: string, answers: Record<string, string>) {
  */
 export function QuizForm({
   lessonId,
+  slug,
+  onRestart,
   questions,
   title = 'แบบทดสอบ',
   onBack,
@@ -49,6 +51,10 @@ export function QuizForm({
   onPracticalPassed,
 }: {
   lessonId: string;
+  /** the lesson's slug: "เรียนอีกครั้ง" on the pass result goes back to it */
+  slug?: string;
+  /** "เรียนอีกครั้ง" when the quiz sits inside the lesson viewer */
+  onRestart?: () => void;
   questions: QuizQuestion[];
   /** the chord question graded with the microphone; it must pass before the answers can be sent */
   practical?: PracticalQuestion | null;
@@ -134,6 +140,8 @@ export function QuizForm({
         <hr />
         <QuizResultView
           result={result}
+          slug={slug}
+          onRestart={onRestart}
           questions={questions}
           onRetry={() => {
             setAnswers({});

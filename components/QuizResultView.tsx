@@ -5,10 +5,16 @@ import { RetryCountdown } from './RetryCountdown';
 
 export function QuizResultView({
   result,
+  slug,
+  onRestart,
   questions,
   onRetry,
 }: {
   result: QuizResult;
+  /** the lesson's slug, for "เรียนอีกครั้ง" */
+  slug?: string;
+  /** inside the lesson viewer: go to its first page in place (a link to the same URL would not move) */
+  onRestart?: () => void;
   questions: QuizQuestion[];
   onRetry: () => void;
 }) {
@@ -59,13 +65,32 @@ export function QuizResultView({
       </ol>
       <div className="lv-actions center">
         {result.passed ? (
-          result.next_lesson_slug ? (
-            <Link href={`/lessons/${result.next_lesson_slug}`} className="lv-pill amber">
-              ไปบทถัดไป
+          // passed (design 2026-12-14): เรียนอีกครั้ง back to the lesson's first page, ออก to the learning path
+          <>
+            {result.next_lesson_slug ? null : <p className="lv-done">จบคอร์สแล้ว ยินดีด้วย!</p>}
+            {onRestart ? (
+              <button type="button" className="lv-pill slate" onClick={onRestart}>
+                เรียนอีกครั้ง
+              </button>
+            ) : slug ? (
+              <Link
+                href={`/lessons/${slug}`}
+                className="lv-pill slate"
+                onClick={() => {
+                  try {
+                    window.localStorage.removeItem(`fp-lesson-page:${slug}`); // start the lesson again from page 1
+                  } catch {
+                    // storage blocked: the lesson just opens where it was left
+                  }
+                }}
+              >
+                เรียนอีกครั้ง
+              </Link>
+            ) : null}
+            <Link href="/path" className="lv-pill amber">
+              ออก
             </Link>
-          ) : (
-            <p className="lv-done">จบคอร์สแล้ว ยินดีด้วย!</p>
-          )
+          </>
         ) : (
           <>
             <Link href="/path" className="lv-pill slate">
