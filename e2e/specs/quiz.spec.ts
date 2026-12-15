@@ -42,8 +42,8 @@ test('TC-QZ-25 failing score shows review and retry, next lesson stays locked @s
   await quiz.submit();
   await expect(memberPage.getByTestId('quiz-score')).toHaveText('40%');
   expect(await quiz.score()).toBe(40);
-  await expect(memberPage.getByText('ไม่ผ่าน', { exact: true })).toBeVisible();
-  await expect(memberPage.getByRole('link', { name: 'ทบทวนบทเรียน' })).toHaveAttribute('href', '/path');
+  await expect(memberPage.getByText('ไม่ผ่านแบบทดสอบ', { exact: true })).toBeVisible();
+  await expect(memberPage.getByRole('link', { name: 'เรียนอีกครั้ง' })).toHaveAttribute('href', /\/lessons\/guitar-anatomy-tuning$/);
   await expect(memberPage.getByRole('button', { name: 'สอบใหม่' })).toBeVisible();
   const path = new PathPage(memberPage);
   await path.goto();
@@ -60,7 +60,7 @@ test('TC-QZ-21 passing score marks each answer without revealing the key and unl
   await quiz.answerByText(await choiceTexts(adminDb, answers));
   await quiz.submit();
   await expect(memberPage.getByTestId('quiz-score')).toHaveText('60%');
-  await expect(memberPage.getByText('ผ่าน', { exact: true })).toBeVisible();
+  await expect(memberPage.getByText('ผ่านแบบทดสอบ', { exact: true })).toBeVisible();
   const items = memberPage.getByRole('list', { name: 'ผลรายข้อ' }).getByRole('listitem');
   await expect(items).toHaveCount(5);
   // each answer is marked right or wrong; the key and explanations are not shown
@@ -102,6 +102,8 @@ test('TC-QZ-27 last lesson shows course finished @regression', async ({ memberPa
     const r = await memberDb.rpc('submit_quiz', {
       p_lesson_id: id,
       p_answers: await buildAnswers(adminDb, id, 5),
+      // lessons with a practical part score its chords too (migration 030): report it as passed, as the page does
+      p_practical_passed: true,
     });
     expect(r.error).toBeNull();
   }
@@ -190,8 +192,34 @@ test('TC-QZ-33 quiz inside the lesson: after passing, "เรียนอีก�
   await start.click();
   await quiz.answerByText(await choiceTexts(adminDb, answers));
   await quiz.submit();
-  await expect(memberPage.getByText('ผ่าน', { exact: true })).toBeVisible();
+  await expect(memberPage.getByText('ผ่านแบบทดสอบ', { exact: true })).toBeVisible();
   await memberPage.getByRole('button', { name: 'เรียนอีกครั้ง' }).click();
   await expect(memberPage.getByText(/^หน้า 1\/\d+$/)).toBeVisible();
   await expect(memberPage).toHaveURL(new RegExp(`/lessons/${L1}$`));
+});
+
+test('TC-QZ-34 quiz questions and choices cannot be highlighted or copied, and can still be answered @regression', async ({
+  memberPage,
+  adminDb,
+}) => {
+  const quiz = new QuizPage(memberPage);
+  const answers = await buildAnswers(adminDb, await lessonIdBySlug(adminDb, L1), 5);
+  const texts = await choiceTexts(adminDb, answers);
+  await quiz.goto(L1);
+  const list = memberPage.locator('ol.lv-questions');
+  await expect(list).toHaveCSS('user-select', 'none');
+  // drag across the first question: nothing gets highlighted
+  const prompt = list.locator('.lv-q-prompt').first();
+  const box = (await prompt.boundingBox())!;
+  await memberPage.mouse.move(box.x + 2, box.y + box.height / 2);
+  await memberPage.mouse.down();
+  await memberPage.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
+  await memberPage.mouse.up();
+  expect(await memberPage.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
+  // a copy event from the list is cancelled
+  const cancelled = await list.evaluate((el) => !el.dispatchEvent(new ClipboardEvent('copy', { bubbles: true, cancelable: true })));
+  expect(cancelled).toBe(true);
+  // choosing answers still works
+  await quiz.answerByText(texts);
+  await expect(memberPage.getByRole('radiogroup', { name: 'ข้อ 1', exact: true }).getByRole('radio', { checked: true })).toHaveCount(1);
 });

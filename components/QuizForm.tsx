@@ -7,6 +7,7 @@ import { unansweredIds, type PracticalQuestion, type QuizQuestion, type QuizResu
 import { PracticalCheck } from '@/components/lesson/PracticalCheck';
 import { submitQuiz } from '@/app/(learner)/lessons/[slug]/quiz/actions';
 import './lesson/lesson-viewer.css';
+import { blockCopy } from '@/lib/quiz-copy';
 
 /** Answers picked but not sent yet, kept on this device so กลับ or leaving the page does not lose them. */
 const draftKey = (lessonId: string) => `fp-quiz-answers:${lessonId}`;
@@ -131,7 +132,7 @@ export function QuizForm({
         <p className="lv-kicker">แบบทดสอบ</p>
         <h1 className="lv-title">{title}</h1>
       </div>
-      <span className={`lv-chip score ${result ? (result.passed ? 'good' : 'warn') : ''}`} data-testid="quiz-points">
+      <span className={`lv-chip score ${result ? (result.passed ? 'good' : 'bad') : ''}`} data-testid="quiz-points">
         คะแนน: {correct}/{total}
       </span>
     </div>
@@ -169,7 +170,7 @@ export function QuizForm({
     >
       {header}
       <hr />
-      <ol className="lv-questions">
+      <ol className="lv-questions" onCopy={blockCopy} onCut={blockCopy} onDragStart={blockCopy}>
         {questions.map((q, i) => {
           const isMissing = missing.includes(q.id);
           return (
