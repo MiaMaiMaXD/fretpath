@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChordName } from '@/lib/audio/chords';
 import { chordStringNotes, midiName } from '@/lib/audio/detect';
+import { CUE_MUTE_MS, playChordCue, playStringCue } from '@/lib/audio/cues';
 import { getAudioContext } from '@/lib/audio/strings';
 import { ChordVerifier, DEFAULT_PARAMS, FFT_SIZE, LEVEL_WINDOW, TICK_MS, playedStrings } from '@/lib/audio/verifier';
 import { PracticalGuide } from './PracticalGuide';
@@ -61,9 +62,10 @@ function StatusIcon({ state }: { state: string }) {
       </svg>
     );
   if (state === 'now')
+    // a play arrow, as in the guide's symbol legend (2026-12-15)
     return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" />
+      <svg {...common} fill="currentColor">
+        <path d="M7 5l12 7-12 7z" />
       </svg>
     );
   return (
@@ -196,12 +198,21 @@ export function PracticalCheck({
     if (!mic) return;
     const { ctx, analyser } = mic;
     const time = new Float32Array(FFT_SIZE);
+    let mutedUntil = 0; // while a cue sounds the microphone could hear it, so it is not checked then
     timerRef.current = window.setInterval(() => {
       analyser.getFloatTimeDomainData(time);
       const v = verifierRef.current;
+      if (performance.now() < mutedUntil) return;
       v.params = { ...DEFAULT_PARAMS, gateDb: gateRef.current };
+      const before = v.step;
       const r = v.tick(time.subarray(FFT_SIZE - LEVEL_WINDOW), ctx.sampleRate);
       setLevelDb(toDb(r.level));
+      if (v.step > before) {
+        // a right string: a note one step higher each time, a short chord when all are right (design B, 2026-12-15)
+        if (v.passed) playChordCue(ctx);
+        else playStringCue(ctx, v.step - 1);
+        mutedUntil = performance.now() + CUE_MUTE_MS;
+      }
       if (r.gated || !r.verdict) return;
       const d = r.verdict;
       setCheck({ step: v.step, wrong: d.kind === 'wrong' ? { string: d.string, heard: d.heard, expected: d.expected } : null });

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * The "i" beside the practical score chip: opens "ข้อควรรู้ก่อนสอบปฏิบัติ" (design "แบบทดสอบ 9", 2026-12-13),
- * three cards — allow the microphone, hold the chord from memory, pluck string by string. Native modal
+ * The "i" beside the practical score chip: opens "ข้อควรรู้ก่อนสอบปฏิบัติ" (design "Trick Card", 2026-12-15),
+ * four cards — allow the microphone, hold the chord from memory, what the string symbols mean, tune the guitar. Native modal
  * <dialog>: focus trap and Escape; the X and a click on the backdrop close it too.
  */
 export function PracticalGuide() {
@@ -90,44 +90,106 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
           <li>
             <h3>กด “อนุญาต” ให้ใช้ไมค์</h3>
             <svg className="pc-guide-art" viewBox="0 0 160 120" aria-hidden="true">
-              <path d="M40 34v22M54 40v10M106 40v10M120 34v22" stroke="#10b981" strokeWidth="6" strokeLinecap="round" />
-              <rect x="64" y="14" width="32" height="56" rx="16" fill="none" stroke="#fff" strokeWidth="7" />
-              <path d="M52 58a28 28 0 0 0 56 0" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
-              <path d="M80 86v16M62 104h36" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+              <path d="M36 32v22M52 38v10M108 38v10M124 32v22" stroke="#10b981" strokeWidth="6" strokeLinecap="round" />
+              <rect x="64" y="10" width="32" height="60" rx="16" fill="none" stroke="#fff" strokeWidth="6" />
+              <path d="M50 56a30 30 0 0 0 60 0" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+              <path d="M80 88v18M62 108h36" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
             </svg>
-            <p>เบราว์เซอร์จะถามขึ้นมาด้านบน ให้กด “อนุญาต” เสียงจะถูกตรวจในเครื่องนี้เท่านั้น ไม่มีการอัดหรือส่งเสียงออกไป</p>
+            <p>
+              เบราว์เซอร์จะถามขึ้นมาด้านบน ให้กด
+              <br />
+              “อนุญาต”
+              <br />
+              เสียงจะถูกตรวจในเครื่องนี้เท่านั้น
+              <br />
+              ไม่มีการอัดหรือส่งเสียงออกไป
+            </p>
           </li>
           <li>
             <h3>จับคอร์ดตามโจทย์</h3>
             <div className="pc-guide-art pc-guide-chord" aria-hidden="true">
               <span>C</span>
             </div>
-            <p>หน้าจอจะบอกแค่ชื่อคอร์ด ไม่มีภาพตำแหน่งนิ้ว วางนิ้วให้ครบ แล้วค้างไว้จนดีดครบทุกสาย</p>
+            <p>
+              หน้าจอจะบอกแค่ชื่อคอร์ด
+              <br />
+              ไม่มีภาพตำแหน่งนิ้ว วางนิ้วให้ครบ
+              <br />
+              แล้วค้างไว้จนดีดครบทุกสาย
+            </p>
+            <p>
+              เวลาถือกีตาร์ สาย 6 คือสายบนสุด
+              <br />
+              (ใกล้หน้าเรา) ดีดตามสายที่หน้าจอบอก
+            </p>
           </li>
           <li>
-            <h3>ดีดทีละสาย ทีละครั้ง</h3>
-            <svg className="pc-guide-art" viewBox="0 0 200 120" aria-hidden="true">
-              <g fontSize="11" fontWeight="700" textAnchor="middle">
-                <text x="10" y="13" fill="#64748b">6</text>
-                <text x="10" y="31" fill="#fff">5</text>
-                <text x="10" y="49" fill="#fff">4</text>
-                <text x="10" y="67" fill="#fbbf24">3</text>
-                <text x="10" y="85" fill="#fff">2</text>
-                <text x="10" y="103" fill="#fff">1</text>
+            <h3>ความหมายสัญลักษณ์</h3>
+            <svg className="pc-guide-art" viewBox="0 0 300 150" aria-hidden="true">
+              <g fontSize="14" fontWeight="600" textAnchor="middle">
+                <text x="12" y="20" fill="#475569">6</text>
+                <text x="12" y="44" fill="#fff">5</text>
+                <text x="12" y="68" fill="#fff">4</text>
+                <text x="12" y="92" fill="#fbbf24">3</text>
+                <text x="12" y="116" fill="#fff">2</text>
+                <text x="12" y="140" fill="#fff">1</text>
               </g>
-              <rect x="22" y="0" width="150" height="112" rx="3" fill="#0f172a" />
-              <rect x="22" y="0" width="9" height="112" rx="2" fill="#fff" />
-              <path d="M101 0v112M168 0v112" stroke="#e7dccb" strokeWidth="1.6" />
-              <path d="M31 9h141" stroke="#334155" strokeWidth="2" />
-              <path d="M31 27h141M31 45h141" stroke="#10b981" strokeWidth="2.4" />
-              <path d="M31 63h141" stroke="#fbbf24" strokeWidth="3" />
-              <path d="M31 81h141M31 99h141" stroke="#fff" strokeWidth="2" />
-              <path d="M184 5l7 7M191 5l-7 7" stroke="#94a3b8" strokeWidth="1.8" strokeLinecap="round" />
-              <path d="M183 27l3 3 6-6M183 45l3 3 6-6" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M192 63a5 5 0 1 1-1.5-3.6M191 56v4h-4" fill="none" stroke="#fbbf24" strokeWidth="1.8" strokeLinecap="round" />
-              <path d="M186 77v8M190 77v8M186 95v8M190 95v8" stroke="#94a3b8" strokeWidth="1.8" strokeLinecap="round" />
+              <rect x="40" y="0" width="212" height="150" rx="5" fill="#0f172a" />
+              <rect x="40" y="0" width="20" height="150" rx="4" fill="#fff" />
+              <path d="M160 0v150" stroke="#e7dccb" strokeWidth="2.4" />
+              <path d="M60 15h192" stroke="#334155" strokeWidth="2.4" />
+              <path d="M60 39h192M60 63h192" stroke="#10b981" strokeWidth="3" />
+              <path d="M60 87h192" stroke="#fbbf24" strokeOpacity=".3" strokeWidth="12" />
+              <path d="M60 87h192" stroke="#fbbf24" strokeWidth="3.6" />
+              <path d="M60 111h192M60 135h192" stroke="#fff" strokeWidth="3" />
+              <path d="M273 9l12 12M285 9l-12 12" stroke="#0f172a" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M273 39l4.5 4.5 8.5-8.5M273 63l4.5 4.5 8.5-8.5" fill="none" stroke="#10b981" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M273 80l13 7-13 7z" fill="#fbbf24" />
+              <path d="M276 105v12M282 105v12M276 129v12M282 129v12" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
             </svg>
-            <p>เวลาถือกีตาร์ สาย 6 คือสายบนสุด (ใกล้หน้าเรา) ดีดตามสายที่หน้าจอบอก</p>
+            <p>
+              ดีดสายกีตาร์ตามที่หน้าจอกำหนด
+              <br />
+              โดยสังเกตสัญลักษณ์แต่ละสาย
+            </p>
+            <ul className="pc-guide-legend">
+              <li>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                สีเขียว หมายถึง ดีดสายถูกต้องแล้ว
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="#fbbf24" /></svg>
+                สีเหลือง หมายถึง สายที่ต้องดีดในขณะนี้
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>
+                สีขาว หมายถึง สายที่ยังไม่ได้ดีด
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#0f172a" strokeWidth="2.4" strokeLinecap="round" /></svg>
+                หมายถึง สายที่ไม่ต้องดีด
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3>ตั้งสายกีตาร์</h3>
+            {/* the designer's tuning picture (2026-12-15) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="pc-guide-art pc-guide-img" src="/images/practical-guide-tuner.png" alt="" width={285} height={177} />
+            <p>
+              แนะนำให้ตั้งสายกีตาร์ให้ตรงตามมาตรฐาน
+              <br />
+              ก่อนเริ่มฝึก โดยสามารถ
+              <b className="pc-guide-hl">
+                ดาวน์โหลดแอป
+                <br />
+                Guitar Tuner บนโทรศัพท์มือถือ
+              </b>
+              <br />
+              เพื่อช่วยตรวจสอบและปรับเสียงสายกีตาร์
+              <br />
+              ให้ถูกต้องได้ง่ายขึ้น
+            </p>
           </li>
         </ol>
       </div>
