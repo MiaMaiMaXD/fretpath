@@ -2,7 +2,7 @@
    preview. Cards set their own colours so the page reads the same on the dark app background. */
 
 .lv { --lv-ink: #1e293b; --lv-muted: #55657d; --lv-amber: #d97706; --lv-navy: #1e293b;
-  display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; color: var(--lv-ink); scroll-margin-top: 90px; }
+  display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; color: var(--lv-ink); scroll-margin-top: 90px; }
 .lv-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 84px; }
 .lv-card { background: #fff; color: var(--lv-ink); border-radius: 16px; box-shadow: 0 10px 30px rgba(2, 6, 23, .25); }
 
@@ -13,13 +13,27 @@
 .lv-pill.slate:hover:not(:disabled) { background: #475569; }
 .lv-pill.slate:disabled { background: #cbd5e1; opacity: 1; }
 .lv-pill:disabled { opacity: .45; cursor: not-allowed; }
-.lv-exit { width: 100%; }
+.lv-top { grid-column: 1; grid-row: 1; } /* "‹ ออก" above the side column (2026-12-20) */
+.lv-top + .lv-side { grid-column: 1; grid-row: 2; }
+.lv-top ~ .lv-main { grid-column: 2; grid-row: 2; }
+.lv-exit { min-width: 160px; font-size: .85rem; line-height: 1.6; padding: .45em 1.1em; } /* same size as the admin editor's "‹ กลับ" (2026-12-20) */
+/* "เนื้อหาบทเรียน": the lesson's pages, click to open one (design 2026-12-20) */
+.lv-pages { padding: 16px 10px 12px; }
+.lv-pages h2 { margin: 0 8px; font-size: 1.1rem; font-weight: 700; }
+.lv-pages-sub { margin: 2px 8px 10px; font-size: .8rem; color: #64748b; }
+.lv-pages ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lv-pages button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: var(--lv-ink); font: inherit; font-size: .92rem; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+.lv-pages button:hover { background: #f8fafc; }
+.lv-pages button.on { border-color: #fbbf24; background: #fdf6ea; }
+.lv-pages svg { flex-shrink: 0; }
+.lv-pages-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* chord lab */
 .lv-lab { background: #24324d; color: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(2, 6, 23, .25); }
 .lv-lab-head { display: flex; justify-content: space-between; gap: 10px; }
-.lv-lab h2 { margin: 0; font-size: .95rem; font-weight: 700; color: #f5a524; }
-.lv-lab-head p { margin: 2px 0 0; font-size: .78rem; color: #cbd5e1; }
+.lv-lab h2 { margin: 0; font-size: .9rem; font-weight: 700; color: #f5a524; white-space: nowrap; } /* one line (2026-12-20) */
+.lv-lab-head p { margin: 2px 0 0; font-size: .7rem; color: #94a3b8; white-space: nowrap; }
+.lv-lab-head > div { min-width: 0; }
 .lv-play { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; border: 0; background: #f5a524; color: #1a1205; display: grid; place-items: center; cursor: pointer; }
 .lv-play:disabled { opacity: .5; cursor: not-allowed; }
 .lv-play svg { width: 20px; height: 20px; }
@@ -30,10 +44,6 @@
 .lv-lab-name { margin: 0; font-weight: 700; font-size: .9rem; }
 .lv-lab-card svg circle[fill='currentColor'] { fill: #f5a524; }
 .lv-lab-card svg .chord-num { fill: #1a1205; }
-.lv-strings { padding: 14px 16px; font-size: .9rem; }
-.lv-strings h2 { font-size: 1rem !important; }
-.lv-strings .grid { grid-template-columns: 1fr 1fr !important; }
-.lv-strings button { border-color: #d6dbe3; }
 
 /* main card */
 .lv-main { padding: 22px 28px 24px; min-width: 0; }
@@ -80,6 +90,20 @@
   .lv { grid-template-columns: minmax(0, 1fr); }
   .lv-side { position: static; order: 2; }
   .lv-main { order: 1; }
+  /* one column (phones, small tablets — 2026-12-20): ออก, then "เนื้อหาบทเรียน" so a page can be picked
+     without scrolling past the whole page, then the page, then the chord lab */
+  .lv-top { grid-row: auto; order: 0; }
+  .lv-top + .lv-side, .lv-top ~ .lv-main { grid-column: 1; grid-row: auto; }
+  .lv-side { display: contents; }
+  .lv-side > .lv-pages { order: 1; }
+  .lv-side > :not(.lv-pages) { order: 3; }
+  .lv-main { order: 2; }
+}
+@media (max-width: 560px) {
+  /* a roomier tap target for ออก and a tighter page list */
+  .lv-exit { min-height: 40px; }
+  .lv-pages { padding: 14px 8px 10px; }
+  .lv-pages button { padding: 10px 12px; }
 }
 @media (max-width: 560px) {
   .lv-main { padding: 18px; }

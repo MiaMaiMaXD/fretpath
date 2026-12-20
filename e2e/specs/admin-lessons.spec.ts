@@ -125,6 +125,11 @@ test('TC-ADM-08 lesson editor validation keeps values and saves nothing @regress
     await edit.saveButton().click();
 
     await expect(edit.message()).toContainText('กรุณากรอกชื่อบทเรียน');
+    // the field itself turns red with the message under it, and gets the cursor (design 2026-12-20)
+    const title = adminPage.getByLabel('ชื่อบทเรียน', { exact: true });
+    await expect(title).toHaveAttribute('aria-invalid', 'true');
+    await expect(title).toBeFocused();
+    await expect(adminPage.locator('#le-title-err')).toHaveText('กรุณากรอกชื่อบทเรียน');
     await expect(adminPage.getByLabel('คำอธิบาย')).toHaveValue('สรุปที่พิมพ์ไว้');
     await expect(edit.saveButton()).toBeEnabled();
     const row = await adminClient().from('lessons').select('title, summary').eq('id', lessonId).single();
@@ -174,6 +179,34 @@ test('TC-ADM-21 "กลับ" asks to save the draft: Escape stays, ไม่�
     await expect(adminPage).toHaveURL(new RegExp(`/admin/lessons\\?course=${courseId}$`));
     await edit.goto(lessonId);
     await expect(title).toHaveValue('บทแก้บันทึกแล้ว');
+  } finally {
+    await deleteCourse(courseId);
+  }
+});
+
+test('TC-ADM-22 an empty page name is marked under the field and nothing is saved @regression', async ({ adminPage }) => {
+  const courseId = await createCourse();
+  try {
+    const lessonId = await createCompleteLesson(courseId, `qa-${randomUUID().slice(0, 8)}`, 'บทชื่อหน้า', false);
+    const edit = new LessonEditorPage(adminPage);
+    await edit.goto(lessonId);
+    const pageTitle = adminPage.getByLabel('ชื่อหน้าเนื้อหา', { exact: true });
+    const before = await pageTitle.inputValue();
+    // leaving the field empty marks it straight away
+    await pageTitle.fill('');
+    await adminPage.getByLabel('คำอธิบาย').click();
+    await expect(pageTitle).toHaveAttribute('aria-invalid', 'true');
+    await expect(adminPage.locator('#le-page-title-err')).toHaveText('กรุณากรอกชื่อหน้าเนื้อหา');
+    // saving does not go through and puts the cursor back in the field
+    await edit.saveButton().click();
+    await expect(edit.message()).toContainText('กรุณากรอกชื่อหน้า');
+    await expect(pageTitle).toBeFocused();
+    const row = await adminClient().from('lesson_pages').select('title').eq('lesson_id', lessonId).eq('kind', 'text').single();
+    expect(row.data?.title).toBe(before);
+    // typing a name clears the mark
+    await pageTitle.fill('หน้าใหม่');
+    await expect(pageTitle).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(adminPage.locator('#le-page-title-err')).toHaveCount(0);
   } finally {
     await deleteCourse(courseId);
   }

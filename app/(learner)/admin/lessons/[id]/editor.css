@@ -74,6 +74,11 @@
 .fp-lm .fld .row small { font-weight: 400; color: var(--muted); }
 .fp-lm .fld input, .fp-lm .fld textarea { font: inherit; font-size: .92rem; padding: 9px 12px; border: 1px solid #e7dccb; border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
 .fp-lm .fld textarea { resize: vertical; min-height: 96px; }
+.fp-lm .le-exit { align-self: flex-start; min-width: 160px; } /* "‹ กลับ" above the header (2026-12-20) */
+.fp-lm .fld .req { color: #ef4444; font-weight: 600; }
+.fp-lm .fld input.bad { border-color: #ef4444; box-shadow: 0 0 0 1px #ef4444; }
+.fp-lm .fld input.bad:focus { outline-color: #ef4444; } /* stays red while the cursor is in it */
+.fp-lm .fld-err { font-size: .8rem; color: #ef4444; }
 .fp-lm .fld input:focus, .fp-lm .fld textarea:focus { outline: 2px solid var(--amber-hi); outline-offset: 0; border-color: transparent; }
 .fp-lm .hint { margin: 0; font-size: .85rem; color: var(--muted); }
 .fp-lm .hint.err { color: #b91c1c; }
@@ -156,4 +161,7 @@
 .fp-lm .qz-add .pill.green:disabled { background: #b8c0cc; }
 @media (max-width: 560px) {
   .fp-lm .qz-settings, .fp-lm .qz-add { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .fp-lm .le-exit { min-height: 40px; } /* roomier tap target on phones (2026-12-20) */
 }
