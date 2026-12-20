@@ -207,9 +207,11 @@ test('TC-QZ-34 quiz questions and choices cannot be highlighted or copied, and c
   const texts = await choiceTexts(adminDb, answers);
   await quiz.goto(L1);
   const list = memberPage.locator('ol.lv-questions');
+  await expect(list).toBeVisible();
   await expect(list).toHaveCSS('user-select', 'none');
   // drag across the first question: nothing gets highlighted
   const prompt = list.locator('.lv-q-prompt').first();
+  await expect(prompt).toBeVisible(); // the page may still be rendering (seen on the mobile project)
   const box = (await prompt.boundingBox())!;
   await memberPage.mouse.move(box.x + 2, box.y + box.height / 2);
   await memberPage.mouse.down();
