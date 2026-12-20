@@ -7,29 +7,19 @@ const STRING_NAMES = ['สาย 6 (E)', 'สาย 5 (A)', 'สาย 4 (D)', '
 test.describe('shared member', () => {
   test.use({ storageState: MEMBER_STATE });
 
-  test('TC-LSN-04 six open-string buttons are present and clickable @regression', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
-    });
-    page.on('pageerror', (e) => errors.push(String(e)));
+  test('TC-LSN-04 a lesson without example chords shows no open-string player (removed 2026-12-20) @regression', async ({ page }) => {
     await new LessonPage(page).goto('guitar-anatomy-tuning');
-    for (const name of STRING_NAMES) {
-      const btn = page.getByRole('button', { name });
-      await expect(btn).toBeEnabled();
-      await btn.click();
-    }
-    expect(errors).toEqual([]);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('ฟังเสียงสายเปล่า')).toHaveCount(0);
+    for (const name of STRING_NAMES) await expect(page.getByRole('button', { name })).toHaveCount(0);
   });
 
-  test('TC-LSN-05 audio unsupported shows disabled state without crashing @regression', async ({ page }) => {
+  test('TC-LSN-05 a browser without Web Audio still opens the lesson without crashing @regression', async ({ page }) => {
     await page.addInitScript(() => {
       delete (window as any).AudioContext; // eslint-disable-line @typescript-eslint/no-explicit-any
       delete (window as any).webkitAudioContext; // eslint-disable-line @typescript-eslint/no-explicit-any
     });
     await new LessonPage(page).goto('guitar-anatomy-tuning');
-    await expect(page.getByText('เบราว์เซอร์นี้ไม่รองรับเสียง').first()).toBeVisible();
-    for (const name of STRING_NAMES) await expect(page.getByRole('button', { name })).toBeDisabled();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'ถัดไป' })).toBeEnabled();
   });

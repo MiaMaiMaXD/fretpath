@@ -61,6 +61,10 @@ export function LessonEditor(props: Props) {
   const [questions, setQuestions] = useState(initial.questions);
   const [selected, setSelected] = useState<string | null>(initial.pages[0]?.key ?? null);
   const [infoOpen, setInfoOpen] = useState(true);
+  // ชื่อบทเรียน is required: red once the field was left empty or a save was tried (design 2026-12-20)
+  const [titleTouched, setTitleTouched] = useState(false);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const titleError = titleTouched && !info.title.trim();
   const [modal, setModal] = useState<Modal>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; list?: string[] } | null>(null);
   const [status, setStatus] = useState(props.status);
@@ -79,6 +83,11 @@ export function LessonEditor(props: Props) {
   const pageNotLive = (p: EditorPage) => !same(p, liveByKey.get(p.key)) || (p.kind === 'quiz' && quizNotLive);
   const current = pages.find((p) => p.key === selected) ?? null;
   const currentIndex = current ? pages.indexOf(current) : -1;
+  // ชื่อหน้า is required too (design "Lesson Edit 9", 2026-12-20): red once left empty or a save was tried
+  const [touchedPages, setTouchedPages] = useState<Set<string>>(() => new Set());
+  const pageTitleRef = useRef<HTMLInputElement>(null);
+  const pageTitleLabel = current?.kind === 'quiz' ? 'ชื่อหน้าแบบทดสอบ' : 'ชื่อหน้าเนื้อหา';
+  const pageTitleError = current !== null && touchedPages.has(current.key) && !current.title.trim();
 
   // warn before leaving with unsaved edits
   useEffect(() => {
@@ -141,7 +150,29 @@ export function LessonEditor(props: Props) {
     });
   }
 
+  /** An empty ชื่อบทเรียน: show it under the field and put the cursor there (the server checks it too). */
+  function flagTitle() {
+    setTitleTouched(true);
+    setInfoOpen(true);
+    window.setTimeout(() => titleRef.current?.focus(), 0);
+  }
+
+  /** A page without a name: open the first one, mark it and put the cursor in its name (the server checks it too). */
+  function flagPageTitle() {
+    const empty = pages.find((p) => !p.title.trim());
+    if (!empty) return;
+    setTouchedPages((t) => new Set(t).add(empty.key));
+    setSelected(empty.key);
+    window.setTimeout(() => pageTitleRef.current?.focus(), 0);
+  }
+
+  function touchPage(key: string) {
+    setTouchedPages((t) => (t.has(key) ? t : new Set(t).add(key)));
+  }
+
   function save(target: 'draft' | 'live') {
+    if (!info.title.trim()) flagTitle();
+    else flagPageTitle();
     const snapshot = state;
     start(async () => {
       const res = await saveLessonEditor(props.lessonId, snapshot, target);
@@ -242,6 +273,10 @@ export function LessonEditor(props: Props) {
 
   return (
     <div className="le">
+      {/* "‹ กลับ" above the lesson header, the size of the learner's "‹ ออก" (design "Lesson Edit 12", 2026-12-20) */}
+      <button type="button" className="pill amber le-exit" onClick={back} disabled={pending} data-testid="le-exit">
+        ‹ กลับ
+      </button>
       <header className="le-head card">
         <div className="le-title">
           <h1>
@@ -289,9 +324,6 @@ export function LessonEditor(props: Props) {
 
       <div className="le-grid">
         <div className="le-side-col">
-        <button type="button" className="pill amber wide le-exit" onClick={back} disabled={pending} data-testid="le-exit">
-          ‹ กลับ
-        </button>
         <aside className="le-side card" aria-labelledby="le-pages-h">
           <h2 id="le-pages-h">จัดการบทเรียน</h2>
           <p className="sub">จัดการบทเรียน สามารถเพิ่มหน้าบทเรียนและแบบทดสอบ</p>
@@ -367,8 +399,30 @@ export function LessonEditor(props: Props) {
             {infoOpen ? (
               <div className="le-info-body">
                 <label className="fld">
-                  <span>ชื่อบทเรียน</span>
-                  <input value={info.title} maxLength={LIMITS.title} onChange={(e) => setInfo({ ...info, title: e.target.value })} />
+                  <span>
+                    ชื่อบทเรียน
+                    <b className="req" aria-hidden="true">
+                      {' '}*
+                    </b>
+                  </span>
+                  <input
+                    ref={titleRef}
+                    aria-label="ชื่อบทเรียน"
+                    value={info.title}
+                    placeholder="กรอกชื่อบทเรียน"
+                    maxLength={LIMITS.title}
+                    required
+                    aria-invalid={titleError}
+                    aria-describedby={titleError ? 'le-title-err' : undefined}
+                    className={titleError ? 'bad' : ''}
+                    onBlur={() => setTitleTouched(true)}
+                    onChange={(e) => setInfo({ ...info, title: e.target.value })}
+                  />
+                  {titleError ? (
+                    <small id="le-title-err" className="fld-err">
+                      กรุณากรอกชื่อบทเรียน
+                    </small>
+                  ) : null}
                 </label>
                 <label className="fld">
                   <span className="row">
@@ -392,13 +446,30 @@ export function LessonEditor(props: Props) {
           {current ? (
             <section className="card le-page-edit" aria-label={`หน้าที่ ${currentIndex + 1}`}>
               <label className="fld">
-                <span>{current.kind === 'quiz' ? 'ชื่อหน้าแบบทดสอบ' : 'ชื่อหน้าเนื้อหา'}</span>
+                <span>
+                  {pageTitleLabel}
+                  <b className="req" aria-hidden="true">
+                    {' '}*
+                  </b>
+                </span>
                 <input
+                  ref={pageTitleRef}
+                  aria-label={pageTitleLabel}
                   value={current.title}
-                  placeholder="กรอกชื่อหน้า"
+                  placeholder={`กรอก${pageTitleLabel}`}
                   maxLength={LIMITS.pageTitle}
+                  required
+                  aria-invalid={pageTitleError}
+                  aria-describedby={pageTitleError ? 'le-page-title-err' : undefined}
+                  className={pageTitleError ? 'bad' : ''}
+                  onBlur={() => touchPage(current.key)}
                   onChange={(e) => patchPage(current.key, { title: e.target.value })}
                 />
+                {pageTitleError ? (
+                  <small id="le-page-title-err" className="fld-err">
+                    กรุณากรอก{pageTitleLabel}
+                  </small>
+                ) : null}
               </label>
               {current.kind === 'text' ? (
                 <div className="fld">

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ChordDiagram } from '@/components/ChordDiagram';
-import { StringPlayer, useAudioSupported } from '@/components/StringPlayer';
+import { useAudioSupported } from '@/components/StringPlayer';
 import { YouTubeEmbed } from '@/components/YouTubeEmbed';
 import { chordFrequencies, fingerGuide, type ChordName } from '@/lib/audio/chords';
 import { getAudioContext, pluck } from '@/lib/audio/strings';
@@ -93,24 +93,25 @@ export function LessonViewer({
 
   return (
     <div className={`lv ${onQuiz ? 'full' : ''}`} ref={top}>
+      {/* "‹ ออก" sits above the side column and the page card starts level with "เนื้อหาบทเรียน" (design 2026-12-20) */}
       {onQuiz ? null : (
-        <aside className="lv-side">
+        <div className="lv-top">
           {onExit ? (
             <button type="button" className="lv-pill amber lv-exit" onClick={onExit}>
               ‹ กลับไปหน้าแก้ไขบทเรียน
             </button>
           ) : (
-            <button type="button" className="lv-pill amber lv-exit" onClick={saveAndExit} data-testid="lesson-exit">
-              ‹ บันทึกและออกจากบทเรียน
+            <button type="button" className="lv-pill amber lv-exit" onClick={saveAndExit} data-testid="lesson-exit" aria-label="ออก (จำหน้าที่เรียนไว้)">
+              ‹ ออก
             </button>
           )}
-          {chords.length > 0 ? (
-            <ChordPanel chords={chords} />
-          ) : (
-            <div className="lv-card lv-strings">
-              <StringPlayer />
-            </div>
-          )}
+        </div>
+      )}
+      {onQuiz ? null : (
+        <aside className="lv-side">
+          {pages.length > 0 ? <PageList pages={pages} current={i} onPick={setI} /> : null}
+          {/* the open-string player ("ฟังเสียงสายเปล่า") was removed from lessons without chords (2026-12-20) */}
+          {chords.length > 0 ? <ChordPanel chords={chords} /> : null}
         </aside>
       )}
 
@@ -285,5 +286,54 @@ function ChordPanel({ chords }: { chords: ChordName[] }) {
         <ChordDiagram name={current} />
       </div>
     </section>
+  );
+}
+
+const PAGE_FALLBACK = { text: 'บทเรียน', video: 'วิดีโอ', quiz: 'แบบทดสอบ' } as const;
+
+/** Page-type icons (design "LES00-00-บทเรียนข้อความ", 2026-12-20): green page, red camera, amber star sheet. */
+function PageIcon({ kind }: { kind: ViewerPage['kind'] }) {
+  const common = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+  if (kind === 'video')
+    return (
+      <svg {...common} stroke="#ef4444">
+        <rect x="2.5" y="6.5" width="13" height="11" rx="1.5" />
+        <path d="M15.5 10.5l6-3.5v10l-6-3.5" />
+      </svg>
+    );
+  if (kind === 'quiz')
+    return (
+      <svg {...common} stroke="#d97706">
+        <path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2.5V8h5.5" />
+        <path d="M12 10.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" />
+      </svg>
+    );
+  return (
+    <svg {...common} stroke="#059669">
+      <path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2.5V8h5.5M8.5 12.5h7M8.5 16h7M8.5 9h3" />
+    </svg>
+  );
+}
+
+/** "เนื้อหาบทเรียน": every page of the lesson; picking one opens it. */
+function PageList({ pages, current, onPick }: { pages: ViewerPage[]; current: number; onPick: (i: number) => void }) {
+  return (
+    <nav className="lv-card lv-pages" aria-labelledby="lv-pages-h">
+      <h2 id="lv-pages-h">เนื้อหาบทเรียน</h2>
+      <p className="lv-pages-sub">เลือกหน้าที่ต้องการเรียนได้เลย</p>
+      <ol>
+        {pages.map((pg, n) => (
+          <li key={pg.key}>
+            <button type="button" className={n === current ? 'on' : ''} aria-current={n === current ? 'page' : undefined} onClick={() => onPick(n)}>
+              <PageIcon kind={pg.kind} />
+              <span className="lv-pages-n">{n + 1}</span>
+              <span className="lv-pages-t">{pg.title || PAGE_FALLBACK[pg.kind]}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
