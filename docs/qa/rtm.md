@@ -22,14 +22,14 @@
 | FR-01.8 | C | TC-AUTH-12, TC-AUTH-16, TC-SEC-23 | ทำแล้ว (อัตโนมัติ) |
 | FR-02.1 | M | TC-LSN-01, TC-LSN-03 | ทำแล้ว (อัตโนมัติ) |
 | FR-02.2 | M | TC-LSN-02 | มี TC (บางส่วนยังไม่ automate): E2E ตรวจเฉพาะบทที่ไม่มีวิดีโอ; การแยก YouTube ID ตรวจที่ระดับ unit (`tests/unit/youtube.test.ts`) ยังไม่มี E2E กรณีมีวิดีโอ |
-| FR-02.3 | M | TC-LSN-04, TC-LSN-05, TC-MOB-03 | มี TC (บางส่วนยังไม่ automate): E2E ยืนยันว่าปุ่มทำงานโดยไม่ error แต่ไม่ได้ตรวจว่ามีเสียงจริง → ฟังด้วยมือบน iPhone (TC-MOB-03) |
+| FR-02.3 | M | TC-LSN-04, TC-LSN-05, TC-MOB-03 | **ยกเลิกแล้ว (2026-12-20, PR #54):** เจ้าของโปรเจกต์ให้เอาปุ่มดีดสายเปล่าออกจากหน้าบทเรียน; TC-LSN-04/05 เปลี่ยนเป็นตรวจว่าไม่แสดงและหน้าไม่พัง; การฟังเสียงจริงยังทำได้ที่ห้องทดลองคอร์ด (FR-02.4) |
 | FR-02.4 | S | TC-LSN-06 | ทำแล้ว (อัตโนมัติ) |
 | FR-03.1 | M | TC-SEC-06, TC-PATH-01, TC-PATH-02, TC-PATH-13, TC-PATH-14, TC-PATH-15, TC-PATH-17, TC-PRD-06 | ทำแล้ว (อัตโนมัติ); TC-PATH-02 ส่วน UI (บท draft ไม่แสดง) ตรวจเฉพาะที่ระดับ DB เพราะ seed E2E ไม่มีบท draft |
 | FR-03.2 | M | TC-PATH-03, TC-PATH-04, TC-PATH-14, TC-PATH-17, TC-PATH-19 | ทำแล้ว (อัตโนมัติ) |
 | FR-03.3 | M | TC-SEC-02, TC-PATH-05, TC-PATH-06, TC-PATH-07, TC-PATH-12, TC-PATH-17, TC-QZ-01, TC-QZ-02, TC-QZ-05, TC-QZ-12, TC-QZ-13, TC-QZ-25 | มี TC (บางส่วนยังไม่ automate): TC-QZ-13 (59% ที่ 17 ข้อ) เป็น Manual; ขอบ pass_score ครอบคลุมโดย TC-QZ-02 และ TC-QZ-12 |
 | FR-03.4 | M | TC-SEC-06, TC-SEC-07, TC-PATH-08, TC-PATH-09, TC-PATH-15, TC-PATH-16, TC-PATH-18, TC-QZ-28 | ทำแล้ว (อัตโนมัติ) (TC-PATH-16 ทดแทน TC-PATH-08) |
 | FR-03.5 | M | TC-PATH-04, TC-PATH-10, TC-PATH-11, TC-PATH-12 | ทำแล้ว (อัตโนมัติ) |
-| FR-04.1 | M | TC-QZ-18 | มี TC (บางส่วนยังไม่ automate): API อัตโนมัติ, UI สลับตัวเลือกเป็น Manual |
+| FR-04.1 | M | TC-QZ-18, TC-QZ-34 | มี TC (บางส่วนยังไม่ automate): API อัตโนมัติ, UI สลับตัวเลือกเป็น Manual |
 | FR-04.2 | M | TC-QZ-04, TC-QZ-17, TC-QZ-19 | ทำแล้ว (อัตโนมัติ) |
 | FR-04.3 | M | TC-SEC-01, TC-SEC-02, TC-SEC-07, TC-SEC-08, TC-SEC-12, TC-QZ-01, TC-QZ-03, TC-QZ-04, TC-QZ-14, TC-QZ-15, TC-QZ-20, TC-QZ-24 | มี TC (บางส่วนยังไม่ automate): TC-QZ-15 และส่วน UI ของ TC-QZ-20 เป็น Manual |
 | FR-04.4 | M | TC-QZ-02, TC-QZ-03, TC-QZ-05, TC-QZ-07, TC-QZ-10, TC-QZ-21, TC-QZ-25, TC-QZ-27, TC-PATH-17 | ทำแล้ว (อัตโนมัติ) |
@@ -45,7 +45,7 @@
 | FR-06.3 | M | TC-DSH-06 | มี TC (Manual — ยังไม่ automate): ไม่มี E2E ตรวจกราฟคะแนนสูงสุดรายบท |
 | FR-06.4 | M | TC-DSH-01, TC-DSH-03, TC-DSH-04, TC-DSH-07 | ทำแล้ว (อัตโนมัติ) |
 | FR-07.1 | M | TC-SEC-03, TC-SEC-09, TC-SEC-13, TC-SEC-17, TC-SEC-19, TC-SEC-20, TC-SEC-21, TC-ADM-03, TC-ADM-17, TC-PRD-03 | ทำแล้ว (อัตโนมัติ) ทั้งหน้าเว็บและฐานข้อมูล |
-| FR-07.2 | M | TC-ADM-04, TC-ADM-05, TC-ADM-06, TC-ADM-07, TC-ADM-08, TC-ADM-15, TC-ADM-18, TC-SEC-22 | ทำแล้ว (อัตโนมัติ) |
+| FR-07.2 | M | TC-ADM-04, TC-ADM-05, TC-ADM-06, TC-ADM-07, TC-ADM-08, TC-ADM-15, TC-ADM-18, TC-ADM-22, TC-SEC-22 | ทำแล้ว (อัตโนมัติ) |
 | FR-07.3 | M | TC-ADM-09, TC-ADM-10, TC-ADM-11, TC-ADM-18, TC-ADM-19, TC-ADM-20, TC-SEC-20 | ทำแล้ว (อัตโนมัติ) |
 | FR-07.4 | M | TC-SEC-11, TC-PATH-02, TC-PATH-07, TC-ADM-04, TC-ADM-18 | ทำแล้ว (อัตโนมัติ) |
 | FR-07.5 | M | TC-ADM-01, TC-ADM-05, TC-ADM-09, TC-ADM-11, TC-ADM-18 | ทำแล้ว (อัตโนมัติ) |
