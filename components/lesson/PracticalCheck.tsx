@@ -8,7 +8,8 @@ import { getAudioContext } from '@/lib/audio/strings';
 import { ChordVerifier, DEFAULT_PARAMS, FFT_SIZE, LEVEL_WINDOW, TICK_MS, playedStrings } from '@/lib/audio/verifier';
 import { PracticalGuide } from './PracticalGuide';
 
-type Check = { step: number; wrong: { string: number; heard: number; expected: number } | null };
+/** `wrong.n` counts wrong notes, so the string shakes again when the same one is wrong twice. */
+type Check = { step: number; wrong: { string: number; heard: number; expected: number; n: number } | null };
 const FRESH: Check = { step: 0, wrong: null };
 
 const GATE_MIN = -60;
@@ -109,6 +110,7 @@ export function PracticalCheck({
   const calibTimerRef = useRef<number | null>(null);
   const verifierRef = useRef(new ChordVerifier(chords[index]));
   const gateRef = useRef(gateDb);
+  const wrongCount = useRef(0);
   const onPassedRef = useRef(onPassed);
 
   useEffect(() => {
@@ -215,7 +217,8 @@ export function PracticalCheck({
       }
       if (r.gated || !r.verdict) return;
       const d = r.verdict;
-      setCheck({ step: v.step, wrong: d.kind === 'wrong' ? { string: d.string, heard: d.heard, expected: d.expected } : null });
+      const n = d.kind === 'wrong' ? ++wrongCount.current : 0;
+      setCheck({ step: v.step, wrong: d.kind === 'wrong' ? { string: d.string, heard: d.heard, expected: d.expected, n } : null });
     }, TICK_MS);
     setRunning(true);
   }
@@ -302,12 +305,13 @@ export function PracticalCheck({
               const state = s.midi === null ? 'muted' : done ? 'ok' : isWrong ? 'bad' : isCurrent ? 'now' : '';
               const label = s.midi === null ? 'ไม่ต้องดีด' : done ? 'ผ่าน' : isWrong ? 'ผิด' : isCurrent ? 'ดีดตอนนี้' : 'รอ';
               return (
-                <li key={s.string} className={`pc-row ${state}`} data-testid={`pc-string-${s.string}`} data-state={state || 'wait'}>
+                <li key={s.string} className={`pc-row s${s.string} ${state}`} data-testid={`pc-string-${s.string}`} data-state={state || 'wait'}>
                   <span className="pc-row-n">
                     <span className="sr-only">สาย </span>
                     {s.string}
                   </span>
-                  <span className="pc-row-line" aria-hidden="true" />
+                  {/* a new key restarts the shake (.pc-row.bad) on every wrong note */}
+                  <span key={isWrong ? `wrong-${check.wrong?.n}` : 'line'} className="pc-row-line" aria-hidden="true" />
                   <span className="pc-row-mark">
                     <StatusIcon state={state} />
                     <span className="sr-only">{label}</span>

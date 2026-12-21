@@ -57,7 +57,7 @@ export function QuizForm({
   /** "เรียนอีกครั้ง" when the quiz sits inside the lesson viewer */
   onRestart?: () => void;
   questions: QuizQuestion[];
-  /** the chord question graded with the microphone; it must pass before the answers can be sent */
+  /** the chord question graded with the microphone; until it passes, ส่งคำตอบ only says so */
   practical?: PracticalQuestion | null;
   practicalPassed?: boolean;
   onPracticalPassed?: () => void;
@@ -66,7 +66,8 @@ export function QuizForm({
   onBack?: () => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [missing, setMissing] = useState<string[]>([]);
+  // ส่งคำตอบ was pressed with something unfinished: that is marked in red until the learner does anything else
+  const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failedNetwork, setFailedNetwork] = useState(false);
   const [result, setResult] = useState<QuizResult | null>(null);
@@ -80,7 +81,21 @@ export function QuizForm({
     ? (result.points ?? result.results.filter((r) => r.is_correct).length + (result.practical_passed ? chordPoints : 0))
     : 0;
   const total = result ? (result.max_points ?? questions.length + chordPoints) : questions.length;
-  const locked = Boolean(practical) && !practicalPassed;
+  const missing = tried ? unansweredIds(questions, answers) : [];
+  const practicalMissing = tried && Boolean(practical) && !practicalPassed;
+
+  // any click, tap or change on the page clears the red marks (2026-12-21); pressing ส่งคำตอบ again brings them back,
+  // because its submit comes after its click
+  useEffect(() => {
+    if (!tried) return;
+    const clear = () => setTried(false);
+    document.addEventListener('click', clear);
+    document.addEventListener('input', clear);
+    return () => {
+      document.removeEventListener('click', clear);
+      document.removeEventListener('input', clear);
+    };
+  }, [tried]);
 
   // bring back answers picked before กลับ / leaving the page (after hydration: storage is client-only)
   useEffect(() => {
@@ -99,13 +114,9 @@ export function QuizForm({
 
   function send() {
     if (inFlight.current) return;
-    const missingIds = unansweredIds(questions, answers);
-    setMissing(missingIds);
-    if (missingIds.length > 0) return;
-    if (practical && !practicalPassed) {
-      setError(thaiError('PRACTICAL_NOT_PASSED'));
-      return;
-    }
+    setTried(true);
+    // the button always works (2026-12-21): with something unfinished it marks what is left instead of sending
+    if (unansweredIds(questions, answers).length > 0 || (practical && !practicalPassed)) return;
     inFlight.current = true;
     setError(null);
     setFailedNetwork(false);
@@ -151,7 +162,7 @@ export function QuizForm({
           questions={questions}
           onRetry={() => {
             setAnswers({});
-            setMissing([]);
+            setTried(false);
             setResult(null);
           }}
         />
@@ -199,7 +210,7 @@ export function QuizForm({
           );
         })}
         {practical ? (
-          <li className="lv-q-practical">
+          <li className={`lv-q-practical ${practicalMissing ? 'missing' : ''}`}>
             <PracticalCheck
               prompt={practical.prompt}
               chords={practical.chords}
@@ -209,12 +220,13 @@ export function QuizForm({
                 onPracticalPassed?.();
               }}
             />
+            {practicalMissing ? <p role="alert" className="lv-q-missing">ยังไม่ผ่านข้อปฏิบัติ กด “เริ่ม” แล้วดีดให้ผ่านทุกคอร์ด</p> : null}
           </li>
         ) : null}
       </ol>
       {missing.length > 0 ? (
         <p role="alert" className="lv-alert">
-          ยังไม่ได้ตอบ {missing.length} ข้อ
+          ยังไม่ได้ตอบ {missing.length} ข้อ (ข้อที่ {missing.map((id) => questions.findIndex((q) => q.id === id) + 1).join(', ')})
         </p>
       ) : null}
       {error ? (
@@ -230,9 +242,8 @@ export function QuizForm({
         ) : null}
         <button
           type="submit"
-          disabled={pending || locked}
+          disabled={pending}
           className="lv-pill amber"
-          title={locked ? 'ต้องดีดข้อปฏิบัติให้ผ่านก่อนส่งคำตอบ' : undefined}
         >
           {pending ? 'กำลังส่ง…' : failedNetwork ? 'ส่งอีกครั้ง' : 'ส่งคำตอบ'}
         </button>

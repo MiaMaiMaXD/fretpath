@@ -19,16 +19,27 @@ test('TC-QZ-19 unanswered questions are highlighted and nothing is submitted @re
   await quiz.goto(L1);
   await quiz.answerByText([...texts.slice(0, 4), null]);
   await quiz.submit();
-  await expect(memberPage.getByText('ยังไม่ได้ตอบ 1 ข้อ')).toBeVisible();
+  await expect(memberPage.getByText('ยังไม่ได้ตอบ 1 ข้อ (ข้อที่ 5)')).toBeVisible();
   await expect(memberPage.getByRole('radiogroup', { name: 'ข้อ 5', exact: true })).toHaveAttribute(
     'aria-invalid',
     'true',
   );
+  // any click clears the red marks, also outside the question; ส่งคำตอบ brings them back
+  const marks = memberPage.getByText(/^ยังไม่ได้ตอบ/);
+  await memberPage.getByRole('heading', { level: 1 }).click();
+  await expect(marks).toHaveCount(0);
+  await expect(memberPage.locator('.lv-q.missing')).toHaveCount(0);
+  await quiz.submit();
+  await expect(marks).toHaveCount(2);
+  await quiz.submit();
+  await expect(marks).toHaveCount(2);
   const { count } = await adminDb
     .from('quiz_attempts')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', member.id);
   expect(count).toBe(0);
+  await memberPage.getByRole('radiogroup', { name: 'ข้อ 5', exact: true }).getByRole('radio').first().check();
+  await expect(marks).toHaveCount(0);
 });
 
 test('TC-QZ-25 failing score shows review and retry, next lesson stays locked @smoke @regression', async ({
