@@ -27,12 +27,23 @@ export async function getQuiz(slug: string): Promise<QuizData> {
   if (lesson.state === 'locked') return { status: 'locked' };
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from('quiz_questions')
-    .select('id, prompt, image_url, sort_order, quiz_choices(id, text, sort_order)')
-    .eq('lesson_id', lesson.id)
-    .eq('kind', 'choice')
-    .order('sort_order');
+  // independent of each other, so asked at the same time
+  const [{ data, error }, prac, quota] = await Promise.all([
+    supabase
+      .from('quiz_questions')
+      .select('id, prompt, image_url, sort_order, quiz_choices(id, text, sort_order)')
+      .eq('lesson_id', lesson.id)
+      .eq('kind', 'choice')
+      .order('sort_order'),
+    supabase
+      .from('quiz_questions')
+      .select('id, prompt, practical_chords')
+      .eq('lesson_id', lesson.id)
+      .eq('kind', 'practical')
+      .order('sort_order')
+      .limit(1),
+    supabase.rpc('quiz_quota', { p_lesson: lesson.id }),
+  ]);
   if (error) throw new Error(error.message);
   if (!data || data.length === 0) return { status: 'locked' };
 
@@ -44,19 +55,11 @@ export async function getQuiz(slug: string): Promise<QuizData> {
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((c) => ({ id: c.id, text: c.text })),
   }));
-  const prac = await supabase
-    .from('quiz_questions')
-    .select('id, prompt, practical_chords')
-    .eq('lesson_id', lesson.id)
-    .eq('kind', 'practical')
-    .order('sort_order')
-    .limit(1);
   if (prac.error) throw new Error(prac.error.message);
   const p = prac.data?.[0];
   const chords = p ? p.practical_chords.filter(isChordName) : [];
   const practical: PracticalQuestion | null = p && chords.length > 0 ? { id: p.id, prompt: p.prompt, chords } : null;
 
-  const quota = await supabase.rpc('quiz_quota', { p_lesson: lesson.id });
   if (quota.error) throw new Error(quota.error.message);
   const q = quota.data?.[0];
   const max = q?.max_attempts ?? null;
