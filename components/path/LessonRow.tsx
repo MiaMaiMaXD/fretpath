@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { PlannedLesson } from '@/lib/path-frets';
 import type { LessonState, PathLesson } from '@/lib/path-state';
+import { LessonMedal } from './LessonMedal';
 
 /** A planned lesson that has no content yet: shown so learners can see the whole course. */
 export function SoonRow({ plan, fret }: { plan: PlannedLesson; fret: number }) {
@@ -15,9 +16,9 @@ export function SoonRow({ plan, fret }: { plan: PlannedLesson; fret: number }) {
             <span className="sr-only">บทที่ {fret + 1}: </span>
             {plan.title}
           </span>
-          <span className="row-summary">{plan.summary}</span>
         </span>
         <span className="row-state soon">เร็ว ๆ นี้</span>
+        <LessonMedal state="locked" />
       </div>
     </li>
   );
@@ -41,12 +42,12 @@ export function LessonRow({ lesson, fret, current }: { lesson: PathLesson; fret:
           <span className="sr-only">บทที่ {fret + 1}: </span>
           {lesson.title}
         </span>
-        {lesson.summary ? <span className="row-summary">{lesson.summary}</span> : null}
       </span>
       <span className="row-side">
         <span className={`row-state ${lesson.state}`}>{STATE_LABEL[lesson.state]}</span>
         {lesson.bestScore !== null ? <span className="row-score">คะแนนสอบ: {lesson.bestScore}%</span> : null}
       </span>
+      <LessonMedal state={lesson.state} />
     </>
   );
   return (

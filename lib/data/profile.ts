@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { loginMethods } from '@/lib/profile-ui';
+import { currentUser } from '@/lib/data/session';
 import { createClient } from '@/lib/supabase/server';
 
 export type MyProfile = {
@@ -14,14 +15,14 @@ export type MyProfile = {
 };
 
 export async function getMyProfile(): Promise<MyProfile> {
+  const user = await currentUser();
+  if (!user) redirect('/login');
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect('/login');
 
   const { data, error } = await supabase
     .from('profiles')
     .select('id, display_name, weekly_goal_minutes, avatar_url, created_at')
-    .eq('id', auth.user.id)
+    .eq('id', user.id)
     .single();
   if (error || !data) throw new Error('PROFILE_NOT_FOUND');
 
@@ -31,7 +32,7 @@ export async function getMyProfile(): Promise<MyProfile> {
     weeklyGoalMinutes: data.weekly_goal_minutes,
     avatarUrl: data.avatar_url,
     createdAt: data.created_at,
-    email: auth.user.email ?? '',
-    login: loginMethods(auth.user.app_metadata),
+    email: user.email ?? '',
+    login: loginMethods(user.app_metadata),
   };
 }

@@ -26,7 +26,7 @@ const placeKey = (slug: string) => `fp-lesson-page:${slug}`;
 
 /**
  * A lesson one page at a time (2026-11 flow): chord lab on the left, the page in a white card with
- * กลับ / ถัดไป, then the quiz intro and quiz full width. Used by learners (graded quiz) and by the admin
+ * กลับ / ถัดไป (ออก instead of กลับ on the first page for learners), then the quiz intro and quiz full width. Used by learners (graded quiz) and by the admin
  * preview (quiz step shows the questions, ungraded). Text page HTML must already be safe.
  */
 export function LessonViewer({
@@ -86,27 +86,52 @@ export function LessonViewer({
     top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, [i]);
 
-  function saveAndExit() {
+  /** Remember the page, so the lesson opens here next time. */
+  function savePlace() {
     if (slug) window.localStorage.setItem(placeKey(slug), String(i));
+  }
+
+  function saveAndExit() {
+    savePlace();
     router.push('/path');
   }
 
   return (
     <div className={`lv ${onQuiz ? 'full' : ''}`} ref={top}>
-      {/* "‹ ออก" sits above the side column and the page card starts level with "เนื้อหาบทเรียน" (design 2026-12-20) */}
-      {onQuiz ? null : (
-        <div className="lv-top">
-          {onExit ? (
-            <button type="button" className="lv-pill amber lv-exit" onClick={onExit}>
-              ‹ กลับไปหน้าแก้ไขบทเรียน
-            </button>
-          ) : (
-            <button type="button" className="lv-pill amber lv-exit" onClick={saveAndExit} data-testid="lesson-exit" aria-label="ออก (จำหน้าที่เรียนไว้)">
-              ‹ ออก
-            </button>
-          )}
-        </div>
-      )}
+      {/* learners get a breadcrumb here and "ออก" at the end of the first page (2026-12-21); the admin preview keeps its way back */}
+      <div className="lv-top">
+        {mode === 'learner' ? (
+          <nav className="lv-crumb" aria-label="ตำแหน่งในเว็บ">
+            <ol>
+              <li>
+                <Link href="/path" onClick={savePlace}>
+                  เส้นทางการเรียน
+                </Link>
+              </li>
+              {onQuiz ? (
+                <>
+                  <li className="grow">
+                    <button type="button" onClick={() => setI(0)}>
+                      บทที่ {no}: {title}
+                    </button>
+                  </li>
+                  <li aria-current="page">แบบทดสอบ</li>
+                </>
+              ) : (
+                <li className="grow" aria-current="page">
+                  <span>
+                    บทที่ {no}: {title}
+                  </span>
+                </li>
+              )}
+            </ol>
+          </nav>
+        ) : onExit ? (
+          <button type="button" className="lv-pill amber lv-exit" onClick={onExit}>
+            ‹ กลับไปหน้าแก้ไขบทเรียน
+          </button>
+        ) : null}
+      </div>
       {onQuiz ? null : (
         <aside className="lv-side">
           {pages.length > 0 ? <PageList pages={pages} current={i} onPick={setI} /> : null}
@@ -162,9 +187,16 @@ export function LessonViewer({
             )}
 
             <nav className="lv-nav" aria-label="เปลี่ยนหน้า">
-              <button type="button" className="lv-pill slate" disabled={i === 0} onClick={() => setI(i - 1)}>
-                กลับ
-              </button>
+              {/* the first page has nothing before it, so learners get ออก there and กลับ on every later page */}
+              {mode === 'learner' && i === 0 ? (
+                <button type="button" className="lv-pill slate" onClick={saveAndExit} data-testid="lesson-exit">
+                  ออก
+                </button>
+              ) : (
+                <button type="button" className="lv-pill slate" disabled={i === 0} onClick={() => setI(i - 1)}>
+                  กลับ
+                </button>
+              )}
               {!last ? (
                 <button type="button" className="lv-pill amber" onClick={() => setI(i + 1)}>
                   ถัดไป

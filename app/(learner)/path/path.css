@@ -5,10 +5,13 @@
 .fp-path {
   --tint: #f3f5f8;
   --line-2: #d5dce6;
-  --neck: #1e293b;
-  --fret-wire: #8b97a9;
-  --nut: #e9e2d0;
-  --done: #15803d;
+  /* rosewood fretboard (option A, 2026-12-21) */
+  --neck: #4a2c1c;
+  --neck-stone: #2c180e;
+  --neck-ring: #a98a73;
+  --fret-wire: #c9ccd1;
+  --nut: #f1e8d2;
+  --done: #059669; /* finished: white check on green, >= 3:1 on both the check and the wood */
   line-height: 1.6;
 }
 .fp-path .title { margin: 0; font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 700; letter-spacing: -.015em; line-height: 1.25; overflow-wrap: break-word; }
@@ -24,25 +27,25 @@
 /* ---------------------------------------------------------------- neck */
 .fp-path .neck-wrap { margin: 4px 0 36px; }
 .fp-path .neck-scroll { overflow-x: auto; padding: 30px 0 6px; scrollbar-width: thin; }
-.fp-path .neck { position: relative; display: grid; min-width: 1000px; background: var(--neck); border-radius: 6px 14px 14px 6px; }
+.fp-path .neck { position: relative; display: grid; min-width: 1000px; border-radius: 6px 14px 14px 6px;
+  background: url('/images/neck-rosewood-grain.svg') 0 0 / 1200px 112px, linear-gradient(#5a3825, var(--neck) 50%, #3a2115);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .12), inset 0 -4px 8px rgba(0, 0, 0, .28); }
 /* six strings */
 .fp-path .neck::before {
   content: ''; position: absolute; inset: 14px 0; pointer-events: none;
-  background: repeating-linear-gradient(to bottom, transparent 0 calc((100% - 6px) / 5 - 1px), rgba(226, 232, 240, .38) 0 calc((100% - 6px) / 5));
+  background: repeating-linear-gradient(to bottom, transparent 0 calc((100% - 6px) / 5 - 1px), rgba(240, 232, 218, .5) 0 calc((100% - 6px) / 5));
 }
 .fp-path .fret { position: relative; height: 112px; border-right: 3px solid var(--fret-wire); display: flex; align-items: center; justify-content: center; color: #94a3b8; text-decoration: none; }
 .fp-path .neck .nut { height: 112px; border-right: 8px solid var(--nut); border-radius: 6px 0 0 6px; }
 .fp-path a.fret:hover { background: rgba(255, 255, 255, .06); }
 .fp-path .fret[aria-current='step'] { background: rgba(245, 165, 36, .12); }
 .fp-path .fret .no { position: absolute; top: -28px; font-weight: 700; font-size: .85rem; color: var(--muted); }
-.fp-path .fret .stone { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #475569; background: var(--neck); }
-.fp-path .fret.completed .stone { background: var(--amber); border-color: var(--amber); }
-.fp-path .fret.completed .stone::after { content: ''; position: absolute; left: 8px; top: 4px; width: 6px; height: 11px; border: solid #1a1205; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.fp-path .fret .stone { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--neck-ring); background: var(--neck-stone); }
+.fp-path .fret.completed .stone { background: var(--done); border-color: var(--done); }
+.fp-path .fret.completed .stone::after { content: ''; position: absolute; left: 8px; top: 4px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .fp-path .fret.unlocked .stone { border-color: var(--amber-hi); }
 .fp-path .fret.now .stone { background: #fff; border: 4px solid var(--amber-hi); box-shadow: 0 0 0 6px rgba(245, 165, 36, .25); animation: fp-path-pulse 2.2s ease-in-out infinite; }
-.fp-path .fret.locked { opacity: .75; }
-.fp-path .fret.soon .stone, .fp-path .fret.empty .stone { border-style: dashed; border-color: #56657c; }
-.fp-path .fret.empty { opacity: .6; }
+.fp-path .fret.soon .stone, .fp-path .fret.empty .stone { border-style: dashed; background: transparent; }
 .fp-path .inlay { position: absolute; bottom: -22px; display: flex; gap: 5px; }
 .fp-path .inlay i { width: 9px; height: 9px; border-radius: 50%; background: #c7ced9; }
 @keyframes fp-path-pulse { 50% { box-shadow: 0 0 0 11px rgba(245, 165, 36, .08); } }
@@ -54,27 +57,37 @@
 /* 2026-11 "Card Learning list": one white card per unit; green = done, amber = ready, grey = locked. */
 .fp-path .path-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: start; }
 .fp-path .lessons { display: flex; flex-direction: column; gap: 20px; }
-.fp-path .unit { background: var(--surface); color: var(--ink); border: 1px solid #e7dccb; border-radius: 16px; padding: 22px 30px 8px; box-shadow: 0 4px 14px rgba(15, 23, 42, .08); }
+.fp-path .unit { background: var(--surface); color: var(--ink); border: 1px solid #e7dccb; border-radius: 16px; padding: 22px 30px 26px; box-shadow: 0 4px 14px rgba(15, 23, 42, .08); }
 .fp-path .unit-head { padding-bottom: 14px; border-bottom: 1px solid #e3d3bd; }
 .fp-path .unit-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
 .fp-path .lesson-list { list-style: none; margin: 0; padding: 0; }
-.fp-path .lesson-row { border-bottom: 1px solid #eef0f3; scroll-margin-top: 96px; }
-.fp-path .lesson-row:last-child { border-bottom-color: #e3d3bd; }
-.fp-path .row-inner { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 22px 12px 22px 0; color: inherit; text-decoration: none; border-radius: 12px; transition: background .4s; }
+/* The numbers of a unit are joined like a route map (2026-12-21): the piece below a lesson takes that lesson's
+   colour. It is drawn in two halves (own row, next row), so rows of different heights still meet. */
+.fp-path .lesson-row { --no-col: 76px; --col-gap: 14px; --route: #e5e5e5; position: relative; scroll-margin-top: 96px; }
+.fp-path .lesson-row.completed { --route: var(--done); }
+.fp-path .lesson-row.unlocked, .fp-path .lesson-row.now { --route: #f59e0b; }
+.fp-path .lesson-row:not(:last-child)::before, .fp-path .lesson-row + .lesson-row::after { content: ''; position: absolute; z-index: 1; left: calc(var(--no-col) / 2 - 2px); width: 4px; height: 50%; background: var(--route); pointer-events: none; }
+.fp-path .lesson-row::before { bottom: 0; }
+.fp-path .lesson-row + .lesson-row::after { top: 0; background: #e5e5e5; }
+.fp-path .lesson-row.completed + .lesson-row::after { background: var(--done); }
+.fp-path .lesson-row.unlocked + .lesson-row::after, .fp-path .lesson-row.now + .lesson-row::after { background: #f59e0b; }
+.fp-path .row-inner { display: grid; position: relative; grid-template-columns: var(--no-col) minmax(0, 1fr) auto auto; gap: var(--col-gap); align-items: center; padding: 22px 16px 22px 0; color: inherit; text-decoration: none; border-radius: 12px; transition: background .4s; }
+/* divider: from the title to the right edge, not under the numbers */
+.fp-path .row-inner::after { content: ''; position: absolute; left: calc(var(--no-col) + var(--col-gap)); right: 16px; bottom: 0; height: 1px; background: #ece6dc; }
 .fp-path a.row-inner:hover { background: var(--tint); }
-.fp-path .lesson-row .no { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; justify-self: center; font-weight: 700; font-size: 1.15rem; background: #e5e7eb; color: #1e293b; }
-.fp-path .lesson-row.completed .no { background: #047857; color: #fff; }
-.fp-path .lesson-row.unlocked .no, .fp-path .lesson-row.now .no { background: #d97706; color: #fff; }
+.fp-path .lesson-row .no { position: relative; z-index: 2; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; justify-self: center; font-weight: 700; font-size: 1.3rem; background: #e5e5e5; color: #1e293b; }
+.fp-path .lesson-row.completed .no { background: var(--done); color: #fff; }
+.fp-path .lesson-row.unlocked .no, .fp-path .lesson-row.now .no { background: #f59e0b; color: #fff; }
 .fp-path .row-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fp-path .row-title { font-weight: 700; font-size: 1.05rem; line-height: 1.45; overflow-wrap: break-word; }
-.fp-path .row-summary { font-size: .9rem; color: #55657d; overflow-wrap: break-word; } /* >= 4.5:1 also on the hover tint */
-.fp-path .row-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 130px; }
+.fp-path .row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 130px; }
+.fp-path .medal { display: grid; place-items: center; width: 40px; }
 .fp-path .row-state { font-size: .82rem; font-weight: 600; white-space: nowrap; border-radius: 999px; padding: 3px 14px; }
 .fp-path .row-state.completed { background: #dcfce7; color: #047857; }
 .fp-path .row-state.unlocked { background: #fef3c7; color: #b45309; } /* >= 4.5:1 */
 .fp-path .row-state.locked { background: #e5e7eb; color: #475569; }
 .fp-path .row-score { font-size: .8rem; font-weight: 700; color: #2563eb; white-space: nowrap; }
-.fp-path .lesson-row.soon .no { background: transparent; border: 2px dashed #94a3b8; color: var(--muted); }
+.fp-path .lesson-row.soon .no { background: var(--surface); border: 2px dashed #94a3b8; color: var(--muted); }
 .fp-path .lesson-row.soon .row-title { color: var(--muted); font-weight: 500; }
 .fp-path .row-state.soon { color: var(--muted); font-weight: 500; background: var(--tint); }
 .fp-path .lesson-row:target .row-inner, .fp-path .lesson-row.is-flash .row-inner { animation: fp-path-flash 1.2s ease-out; }
@@ -93,21 +106,25 @@
 .fp-path .legend b { font-weight: 600; color: var(--ink); }
 .fp-path .legend small { color: var(--muted); font-size: .8rem; }
 .fp-path .dot { position: relative; flex-shrink: 0; display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin: 1px 10px 0 0; }
-.fp-path .dot.done { background: var(--amber); }
+.fp-path .dot.done { background: var(--done); }
 /* same check mark as a finished fret on the neck */
-.fp-path .dot.done::after { content: ''; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid #1a1205; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fp-path .dot.done::after { content: ''; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .fp-path .dot.now { background: #fff; border: 3px solid var(--amber-hi); }
-.fp-path .dot.lock { background: var(--neck); border: 2px solid #475569; }
+.fp-path .dot.lock { background: var(--neck-stone); border: 2px solid var(--neck-ring); }
 .fp-path .dot.empty { border: 2px dashed #64748b; }
 
 @media (max-width: 900px) {
   .fp-path .path-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .fp-path .side { position: static; order: -1; }
   .fp-path .legend-card { display: none; }
-  .fp-path .unit { padding: 18px 16px 4px; }
-  .fp-path .row-inner { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 16px 0; }
-  .fp-path .lesson-row .no { width: 42px; height: 42px; font-size: 1rem; }
-  .fp-path .row-side { grid-column: 2; align-items: flex-start; min-width: 0; flex-direction: row; flex-wrap: wrap; }
+  .fp-path .unit { padding: 18px 16px 20px; }
+  .fp-path .lesson-row { --no-col: 56px; --col-gap: 10px; }
+  .fp-path .row-inner { grid-template-columns: var(--no-col) minmax(0, 1fr) auto; padding: 16px 0; }
+  .fp-path .medal { grid-column: 3; grid-row: 1 / span 2; }
+  .fp-path .row-state.soon { grid-column: 2; grid-row: 2; justify-self: start; }
+  .fp-path .row-inner::after { right: 0; }
+  .fp-path .lesson-row .no { width: 42px; height: 42px; font-size: 1.1rem; grid-row: 1 / span 2; }
+  .fp-path .row-side { grid-column: 2; grid-row: 2; align-items: flex-start; min-width: 0; flex-direction: row; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fp-path .fret.now .stone, .fp-path .lesson-row:target .row-inner, .fp-path .lesson-row.is-flash .row-inner { animation: none; }

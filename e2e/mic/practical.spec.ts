@@ -41,20 +41,36 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     // the answers cannot be sent before the chord has passed
     // while answering the chip counts the choice questions only; the practical part has its own chip
     await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 0/1');
-    await expect(page.getByRole('button', { name: 'ส่งคำตอบ' })).toBeDisabled();
+    // ส่งคำตอบ always works: with the practical part unfinished it is marked and nothing is sent (2026-12-21)
+    const mark = page.getByText('ยังไม่ผ่านข้อปฏิบัติ');
+    await expect(mark).toHaveCount(0);
+    await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
+    await expect(mark).toBeVisible();
+    await expect(page.getByTestId('quiz-score')).toHaveCount(0);
     await expect(page.getByTestId('pc-count')).toHaveText('คะแนน: 0/1');
 
+    // a wrong string shakes: count the shakes per string
+    await page.evaluate(() => {
+      const w = window as unknown as { shakes: string[] };
+      w.shakes = [];
+      document.addEventListener('animationstart', (e) => {
+        if (e.animationName === 'pc-string-shake') w.shakes.push((e.target as Element).closest('li')?.getAttribute('data-testid') ?? '');
+      });
+    });
     await page.getByTestId('pc-start').click();
+    await expect(mark).toHaveCount(0); // any click clears the red mark
     await expect(page.getByTestId('pc-string-6')).toHaveAttribute('data-state', 'muted');
     // D#4 on string 2 is caught and named
     await expect(page.getByTestId('pc-string-2')).toHaveAttribute('data-state', 'bad', { timeout: 20_000 });
     await expect(page.getByTestId('pc-msg')).toContainText('สาย 2: ได้ยินเสียง D#4 แต่ควรเป็น D4');
+    expect(new Set(await page.evaluate(() => (window as unknown as { shakes: string[] }).shakes))).toEqual(new Set(['pc-string-2']));
     // then D4 and F#4 complete the chord
     await expect(page.getByTestId('pc-msg')).toHaveText('ถูกต้อง! ผ่านครบทุกคอร์ดแล้ว', { timeout: 20_000 });
     for (const s of [4, 3, 2, 1]) await expect(page.getByTestId(`pc-string-${s}`)).toHaveAttribute('data-state', 'ok');
     // no "ผ่าน" button any more: the message itself is the finish
     await expect(page.getByRole('button', { name: 'ผ่าน', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('pc-count')).toHaveText('คะแนน: 1/1');
+    await expect(mark).toHaveCount(0);
     await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 0/1');
 
     await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
