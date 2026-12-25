@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { saveLessonEditor, setLessonPublished, type SaveLessonResult } from '@/app/(admin)/admin/lessons/actions';
@@ -19,6 +20,8 @@ type Props = {
   lessonId: string;
   courseId: string;
   no: number;
+  /** for the breadcrumb */
+  section: { id: string; n: number; title: string } | null;
   status: 'draft' | 'published';
   /** what learners see now */
   live: EditorState;
@@ -31,7 +34,7 @@ type Modal =
   | { kind: 'unpublish' }
   | { kind: 'delete-page'; index: number }
   | { kind: 'delete-question'; index: number }
-  | { kind: 'leave' }
+  | { kind: 'leave'; to: string }
   | null;
 
 let seq = 0;
@@ -129,15 +132,18 @@ export function LessonEditor(props: Props) {
 
   const listUrl = `/admin/lessons?course=${props.courseId}`;
 
-  /** "กลับ" (design "Lesson Edit 34/35", 2026-12-14): nothing changed → straight back to the lesson list;
-   *  otherwise ask "ต้องการบันทึกแบบร่างหรือไม่?" (บันทึกแบบร่าง / ไม่บันทึก). */
-  function back() {
-    if (!dirty) return router.push(listUrl);
-    setModal({ kind: 'leave' });
+  const sectionUrl = props.section ? `${listUrl}#section-${props.section.id}` : listUrl;
+
+  /** A breadcrumb link (2026-12-25, replacing "‹ กลับ"): with unsaved changes it asks first,
+   *  "ต้องการบันทึกแบบร่างหรือไม่?" (บันทึกแบบร่าง / ไม่บันทึก), as "กลับ" did (design "Lesson Edit 34/35"). */
+  function leaveTo(e: React.MouseEvent<HTMLAnchorElement>, to: string) {
+    if (!dirty || e.metaKey || e.ctrlKey || e.shiftKey) return; // nothing to lose, or opening a new tab
+    e.preventDefault();
+    if (!pending) setModal({ kind: 'leave', to });
   }
 
-  /** "บันทึกแบบร่าง" in that popup: save the draft, then back to the lesson list. */
-  function saveAndExit() {
+  /** "บันทึกแบบร่าง" in that popup: save the draft, then go where the learner clicked. */
+  function saveAndExit(to: string) {
     const snapshot = state;
     start(async () => {
       const res = await saveLessonEditor(props.lessonId, snapshot, 'draft');
@@ -146,7 +152,7 @@ export function LessonEditor(props: Props) {
         return fail(res, 'บันทึกไม่สำเร็จ');
       }
       settle(snapshot, res);
-      router.push(listUrl);
+      router.push(to);
     });
   }
 
@@ -193,7 +199,7 @@ export function LessonEditor(props: Props) {
 
   function confirmModal() {
     if (!modal) return;
-    if (modal.kind === 'leave') return saveAndExit();
+    if (modal.kind === 'leave') return saveAndExit(modal.to);
     if (modal.kind === 'delete-question') {
       // removed on screen; saved (and checked against learners' answers) with the next save
       setQuestions((qs) => qs.filter((_, i) => i !== modal.index));
@@ -273,10 +279,29 @@ export function LessonEditor(props: Props) {
 
   return (
     <div className="le">
-      {/* "‹ กลับ" above the lesson header, the size of the learner's "‹ ออก" (design "Lesson Edit 12", 2026-12-20) */}
-      <button type="button" className="pill amber le-exit" onClick={back} disabled={pending} data-testid="le-exit">
-        ‹ กลับ
-      </button>
+      {/* breadcrumb in place of "‹ กลับ" (2026-12-25): จัดการบทเรียน › ช่วงที่ N: … › บทที่ N: … */}
+      <nav className="le-crumb" aria-label="ตำแหน่งในหน้าจัดการ">
+        <ol>
+          <li>
+            <Link href={listUrl} onClick={(e) => leaveTo(e, listUrl)}>
+              จัดการบทเรียน
+            </Link>
+          </li>
+          {props.section ? (
+            <li>
+              <Link href={sectionUrl} onClick={(e) => leaveTo(e, sectionUrl)}>
+                ช่วงที่ {props.section.n}
+                {props.section.title ? `: ${props.section.title}` : ''}
+              </Link>
+            </li>
+          ) : null}
+          <li className="grow" aria-current="page">
+            <span>
+              บทที่ {props.no}: {info.title || 'ไม่มีชื่อ'}
+            </span>
+          </li>
+        </ol>
+      </nav>
       <header className="le-head card">
         <div className="le-title">
           <h1>
@@ -526,8 +551,9 @@ export function LessonEditor(props: Props) {
           modal?.kind === 'leave'
             ? // ไม่บันทึก: leave without saving (Escape / backdrop just close the popup, see onDismiss)
               () => {
+                const to = modal.to;
                 setModal(null);
-                router.push(listUrl);
+                router.push(to);
               }
             : () => setModal(null)
         }

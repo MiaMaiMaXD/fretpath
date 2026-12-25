@@ -34,7 +34,7 @@
 .fp-lm .status-msg.err { color: #b91c1c; }
 
 /* units */
-.fp-lm .unit { border-top: 1px solid #e7dccb; padding: 20px 0 22px; }
+.fp-lm .unit { border-top: 1px solid #e7dccb; padding: 20px 0 22px; scroll-margin-top: 90px; } /* the editor breadcrumb links here (#section-…) */
 .fp-lm .unit:last-child { padding-bottom: 0; }
 .fp-lm .unit-head { display: flex; align-items: center; gap: 12px; }
 .fp-lm .unit-head h2 { margin: 0; flex: 1; min-width: 0; font-size: 1.1rem; font-weight: 500; }

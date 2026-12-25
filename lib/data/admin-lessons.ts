@@ -114,6 +114,8 @@ export type AdminLessonEditor = {
   slug: string;
   /** 1-based position in the course (drafts included), as on the admin list. */
   no: number;
+  /** the lesson's section with its 1-based number in the course, for the breadcrumb (null when it has none) */
+  section: { id: string; n: number; title: string } | null;
   title: string;
   summary: string;
   status: 'draft' | 'published';
@@ -132,18 +134,21 @@ export async function getAdminLessonEditor(id: string): Promise<AdminLessonEdito
   const supabase = await createClient();
   const lesson = await supabase
     .from('lessons')
-    .select('id, course_id, slug, title, summary, status, example_chords, pass_score, quiz_max_attempts')
+    .select('id, course_id, section_id, slug, title, summary, status, example_chords, pass_score, quiz_max_attempts')
     .eq('id', id)
     .maybeSingle();
   if (lesson.error) throw new Error(lesson.error.message);
   if (!lesson.data) return null;
   const l = lesson.data;
-  const [pages, order, questions, draft] = await Promise.all([
+  const [pages, order, questions, draft, sections] = await Promise.all([
     supabase.from('lesson_pages').select('id, kind, title, body_html, body_md, video_url').eq('lesson_id', id).order('sort_order'),
     supabase.from('lessons').select('id').eq('course_id', l.course_id).order('sort_order'),
     getAdminQuestions(id),
     supabase.from('lesson_drafts').select('data').eq('lesson_id', id).maybeSingle(),
+    supabase.from('course_sections').select('id, title').eq('course_id', l.course_id).order('sort_order'),
   ]);
+  if (sections.error) throw new Error(sections.error.message);
+  const sectionIndex = (sections.data ?? []).findIndex((s) => s.id === l.section_id);
   if (draft.error) throw new Error(draft.error.message);
   if (pages.error) throw new Error(pages.error.message);
   if (order.error) throw new Error(order.error.message);
@@ -152,6 +157,7 @@ export async function getAdminLessonEditor(id: string): Promise<AdminLessonEdito
     courseId: l.course_id,
     slug: l.slug,
     no: (order.data ?? []).findIndex((x) => x.id === id) + 1,
+    section: sectionIndex < 0 ? null : { id: sections.data![sectionIndex].id, n: sectionIndex + 1, title: sections.data![sectionIndex].title },
     title: l.title,
     summary: l.summary ?? '',
     status: l.status,

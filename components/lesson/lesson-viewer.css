@@ -98,14 +98,14 @@
   .lv { grid-template-columns: minmax(0, 1fr); }
   .lv-side { position: static; order: 2; }
   .lv-main { order: 1; }
-  /* one column (phones, small tablets — 2026-12-20): ออก, then "เนื้อหาบทเรียน" so a page can be picked
-     without scrolling past the whole page, then the page, then the chord lab */
+  /* one column (phones, small tablets): breadcrumb, "เนื้อหาบทเรียน", the chord lab, then the page
+     (2026-12-25; the lab used to come last) */
   .lv-top { grid-row: auto; order: 0; }
   .lv-top + .lv-side, .lv-top ~ .lv-main { grid-column: 1; grid-row: auto; }
   .lv-side { display: contents; }
   .lv-side > .lv-pages { order: 1; }
-  .lv-side > :not(.lv-pages) { order: 3; }
-  .lv-main { order: 2; }
+  .lv-side > :not(.lv-pages) { order: 2; }
+  .lv-main { order: 3; }
 }
 @media (max-width: 560px) {
   /* a roomier tap target for ออก and a tighter page list */

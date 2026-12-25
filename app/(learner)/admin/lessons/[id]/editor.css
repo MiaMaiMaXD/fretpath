@@ -74,7 +74,15 @@
 .fp-lm .fld .row small { font-weight: 400; color: var(--muted); }
 .fp-lm .fld input, .fp-lm .fld textarea { font: inherit; font-size: .92rem; padding: 9px 12px; border: 1px solid #e7dccb; border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
 .fp-lm .fld textarea { resize: vertical; min-height: 96px; }
-.fp-lm .le-exit { align-self: flex-start; min-width: 160px; } /* "‹ กลับ" above the header (2026-12-20) */
+/* breadcrumb above the header, in place of "‹ กลับ" (2026-12-25); same look as the learner lesson page */
+.fp-lm .le-crumb ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; min-width: 0; font-size: .95rem; line-height: 1.6; color: #fff; }
+.fp-lm .le-crumb li { flex: none; display: flex; align-items: center; min-width: 0; }
+.fp-lm .le-crumb li.grow { flex: 0 1 auto; }
+.fp-lm .le-crumb li + li::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 12px 0 8px; border: solid #94a3b8; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.fp-lm .le-crumb li[aria-current] { font-weight: 600; }
+.fp-lm .le-crumb li.grow > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-lm .le-crumb a { padding: 6px 0; color: #cbd5e1; text-decoration: none; white-space: nowrap; }
+.fp-lm .le-crumb a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .fp-lm .fld .req { color: #ef4444; font-weight: 600; }
 .fp-lm .fld input.bad { border-color: #ef4444; box-shadow: 0 0 0 1px #ef4444; }
 .fp-lm .fld input.bad:focus { outline-color: #ef4444; } /* stays red while the cursor is in it */
@@ -163,5 +171,5 @@
   .fp-lm .qz-settings, .fp-lm .qz-add { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .fp-lm .le-exit { min-height: 40px; } /* roomier tap target on phones (2026-12-20) */
+  .fp-lm .le-crumb ol { font-size: .88rem; }
 }
