@@ -3,19 +3,21 @@
 import { useRef, useState } from 'react';
 import { MetronomeInfo, TEMPO_GUIDE } from '@/components/practice/MetronomeInfo';
 import { useMetronome } from '@/components/practice/PracticeSession';
-import { BEATS_PER_BAR, MAX_BPM, MIN_BPM } from '@/lib/audio/metronome';
+import { MAX_BPM, MIN_BPM } from '@/lib/audio/metronome';
 
 const STEP = 5;
 
 const TEMPOS = TEMPO_GUIDE.map((t) => ({ bpm: t.bpm, label: t.name }));
 
-/** Stage metronome on /practice; the engine lives in PracticeSessionProvider so it keeps clicking across pages. */
+/** Stage metronome on /practice; the engine lives in PracticeSessionProvider, shared with the + button on every page. */
 export function Metronome() {
-  const { supported, bpm, setBpm, running, beat, start, stop } = useMetronome();
+  const { supported, bpm, setBpm, running, beat, beatsPerBar, start, stop } = useMetronome();
   const [draft, setDraft] = useState(String(bpm));
-  // keep the text box in step when the tempo changes elsewhere (buttons, slider, mini player)
+  // keep the text box in step when the tempo changes elsewhere (buttons, slider, the + button)
   const [shown, setShown] = useState(bpm);
   const [info, setInfo] = useState(false);
+  // a pointing hint on every visit, until the guide is opened or the hint is closed (like the practical quiz, 2026-12-25)
+  const [seen, setSeen] = useState(false);
   const infoRef = useRef<HTMLButtonElement>(null);
   if (shown !== bpm) {
     setShown(bpm);
@@ -31,14 +33,19 @@ export function Metronome() {
       <div className="metro-top">
         <div className="metro-title">
           <p className="kicker">เมโทรนอม</p>
+          <span className="metro-info-wrap">
           <button
             ref={infoRef}
             type="button"
-            className="metro-info-btn"
+            className={`metro-info-btn${seen ? '' : ' pulse'}`}
             aria-label="วิธีใช้เมโทรนอม"
             aria-haspopup="dialog"
             aria-expanded={info}
-            onClick={() => setInfo(true)}
+            aria-describedby={seen ? undefined : 'metro-info-hint'}
+            onClick={() => {
+              setSeen(true);
+              setInfo(true);
+            }}
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -46,6 +53,17 @@ export function Metronome() {
               <circle cx="12" cy="7.6" r="1.2" fill="currentColor" />
             </svg>
           </button>
+          {!seen ? (
+            <span className="metro-info-hint" id="metro-info-hint" role="note">
+              <span>กดดูวิธีใช้เมโทรนอมตรงนี้</span>
+              <button type="button" className="metro-info-hint-x" aria-label="ปิดคำแนะนำ" onClick={() => setSeen(true)}>
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+              </button>
+            </span>
+          ) : null}
+          </span>
         </div>
         {running ? (
           <button type="button" className="metro-toggle on" onClick={stop}>
@@ -79,7 +97,7 @@ export function Metronome() {
           <small aria-hidden="true">BPM</small>
         </label>
         <div className="beat-bars" aria-hidden="true">
-          {Array.from({ length: BEATS_PER_BAR }, (_, i) => (
+          {Array.from({ length: beatsPerBar }, (_, i) => (
             <span key={i} className={`${i === 0 ? 'accent' : ''}${beat === i ? ' lit' : ''}`} />
           ))}
         </div>

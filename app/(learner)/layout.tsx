@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { BottomNav, HeaderTabs } from '@/components/app/AppNav';
 import { UserMenu } from '@/components/app/UserMenu';
-import { MiniPlayer } from '@/components/practice/MiniPlayer';
 import { PracticeSessionProvider } from '@/components/practice/PracticeSession';
+import { ToolsFab } from '@/components/tools/ToolsFab';
 import { plexThai } from '@/lib/fonts';
 import { currentUser } from '@/lib/data/session';
 import { createClient } from '@/lib/supabase/server';
@@ -33,7 +33,7 @@ export default async function LearnerLayout({ children }: { children: React.Reac
       </header>
       <PracticeSessionProvider>
         <div className="app-main wrap">{children}</div>
-        <MiniPlayer />
+        <ToolsFab />
       </PracticeSessionProvider>
       <BottomNav />
     </div>
