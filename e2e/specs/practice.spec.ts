@@ -197,30 +197,39 @@ test('TC-PRC-12 empty state on both pages, no history link and no search box @re
   await expect(memberPage.getByRole('searchbox')).toHaveCount(0);
 });
 
-test('TC-PRC-13 timer keeps running across pages and reloads, with a floating mini player @regression', async ({ memberPage }) => {
+test('TC-PRC-13 leaving /practice pauses the timer and shows the time it was left at; no floating player @regression', async ({ memberPage }) => {
   const practice = new PracticePage(memberPage);
   await memberPage.clock.install();
   await practice.goto();
-  await expect(memberPage.getByTestId('mini-player')).toHaveCount(0);
-
+  // the installed clock still moves with real time too, so a second or two of test work can show up
   await memberPage.getByRole('button', { name: 'เริ่มจับเวลา' }).click();
   await memberPage.clock.fastForward('02:00');
-  await memberPage.goto('/dashboard');
-  const mini = memberPage.getByTestId('mini-player');
-  await expect(mini).toBeVisible();
-  await expect(mini).toContainText('02:0');
+  await expect(memberPage.getByTestId('timer-display')).toHaveText(/^02:0[0-2]$/);
+  const metro = memberPage.getByRole('region', { name: 'เมโทรนอม' });
+  await metro.getByRole('button', { name: 'เปิดเสียงเคาะ' }).click();
+  await expect(metro).toHaveClass(/is-running/);
 
-  await mini.getByRole('button', { name: 'พักเวลา' }).click();
-  await expect(mini.getByRole('button', { name: 'จับเวลาต่อ' })).toBeVisible();
-  const paused = await mini.getByRole('link').innerText();
-
-  await memberPage.reload();
-  await expect(memberPage.getByTestId('mini-player')).toContainText(paused);
-
-  await memberPage.getByTestId('mini-player').getByRole('link').click();
+  // another page (through the site's own links): no floating timer, the time does not go on while the learner is
+  // away, and the metronome keeps clicking — the + button shows it as a BPM pill
+  await memberPage.getByRole('link', { name: 'FretPath ภาพรวมการเรียน' }).click();
+  await expect(memberPage).toHaveURL(/\/dashboard$/);
+  await expect(memberPage.getByRole('region', { name: 'ตัวจับเวลาระหว่างซ้อม' })).toHaveCount(0);
+  await expect(memberPage.getByTestId('tools-fab')).toContainText('80 BPM');
+  await memberPage.clock.fastForward('05:00');
+  await memberPage.locator('a[href="/practice"]:visible').first().click();
   await expect(memberPage).toHaveURL(/\/practice$/);
-  await expect(memberPage.getByTestId('timer-display')).toHaveText(paused);
-  await expect(memberPage.getByTestId('mini-player')).toHaveCount(0);
+  await expect(memberPage.getByTestId('timer-display')).toHaveText(/^02:0[0-2]$/);
+  await expect(memberPage.getByRole('button', { name: 'จับเวลาต่อ' })).toBeVisible();
+  await expect(metro).toHaveClass(/is-running/);
+  await metro.getByRole('button', { name: 'หยุดเสียงเคาะ' }).click();
+
+  // a refresh while running pauses it too
+  await memberPage.getByRole('button', { name: 'จับเวลาต่อ' }).click();
+  await memberPage.clock.fastForward('00:30');
+  await memberPage.reload();
+  await memberPage.clock.fastForward('05:00');
+  await expect(memberPage.getByTestId('timer-display')).toHaveText(/^02:3[0-2]$/);
+  await expect(memberPage.getByRole('button', { name: 'จับเวลาต่อ' })).toBeVisible();
 
   // saving a session clears the paused timer
   await memberPage.getByRole('button', { name: 'จบรอบและบันทึก' }).click();
@@ -293,6 +302,10 @@ test('TC-PRC-16 metronome "i" opens the guide and closes back to the button @reg
   await practice.goto();
   const metro = memberPage.getByRole('region', { name: 'เมโทรนอม' });
   const info = metro.getByRole('button', { name: 'วิธีใช้เมโทรนอม' });
+  // a yellow hint points at the i on every visit; it goes once the guide is opened (2026-12-25)
+  const hint = metro.getByRole('note');
+  await expect(hint).toHaveText('กดดูวิธีใช้เมโทรนอมตรงนี้');
+  await expect(info).toHaveAttribute('aria-describedby', 'metro-info-hint');
 
   await info.click();
   const dialog = memberPage.getByRole('dialog', { name: 'คู่มือการใช้เมโทรนอม' });
@@ -308,6 +321,12 @@ test('TC-PRC-16 metronome "i" opens the guide and closes back to the button @reg
   await dialog.getByRole('button', { name: 'ปิด' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(metro.getByRole('button', { name: '100 BPM ค่อนข้างเร็ว' })).toBeVisible();
+  await expect(hint).toHaveCount(0);
+  // its ✕ closes it without opening the guide
+  await memberPage.reload();
+  await metro.getByRole('button', { name: 'ปิดคำแนะนำ' }).click({ force: true }); // the hint bobs up and down, so it never stands still
+  await expect(hint).toHaveCount(0);
+  await expect(memberPage.getByRole('dialog')).toHaveCount(0);
 });
 
 test('TC-PRC-17 minutes takes digits only; required fields are marked @regression', async ({ memberPage }) => {

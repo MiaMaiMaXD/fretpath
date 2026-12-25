@@ -63,7 +63,8 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     // D#4 on string 2 is caught and named
     await expect(page.getByTestId('pc-string-2')).toHaveAttribute('data-state', 'bad', { timeout: 20_000 });
     await expect(page.getByTestId('pc-msg')).toContainText('สาย 2: ได้ยินเสียง D#4 แต่ควรเป็น D4');
-    expect(new Set(await page.evaluate(() => (window as unknown as { shakes: string[] }).shakes))).toEqual(new Set(['pc-string-2']));
+    // the shake starts on the next frame after the string turns red
+    await expect.poll(async () => new Set(await page.evaluate(() => (window as unknown as { shakes: string[] }).shakes))).toEqual(new Set(['pc-string-2']));
     // then D4 and F#4 complete the chord
     await expect(page.getByTestId('pc-msg')).toHaveText('ถูกต้อง! ผ่านครบทุกคอร์ดแล้ว', { timeout: 20_000 });
     for (const s of [4, 3, 2, 1]) await expect(page.getByTestId(`pc-string-${s}`)).toHaveAttribute('data-state', 'ok');
@@ -174,4 +175,51 @@ test('TC-QZ-32 after a passed chord: no auto move; "ต่อไป" and "ลอ
   } finally {
     await deleteCourse(courseId);
   }
+});
+
+test.describe('tools button', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('TC-PRC-20 the + button opens a metronome (BPM pill while it clicks) and a tuner that hears the guitar @regression', async ({ memberPage: page }) => {
+    await page.goto('/path');
+    const fab = page.getByTestId('tools-fab');
+    // the + breathes and the bubbles fly out on springs: wait until a bubble is fully shown, then click it
+    const pick = async (name: string) => {
+      const bubble = page.getByRole('button', { name, exact: true });
+      // in dev the button can be rebuilt once right after the page loads, so a very early click may land on the old one
+      await expect(async () => {
+        if ((await fab.getAttribute('aria-expanded')) !== 'true') await fab.click({ force: true });
+        await expect(bubble).toHaveCSS('opacity', '1', { timeout: 1500 });
+      }).toPass({ timeout: 10_000 });
+      await page.waitForTimeout(300); // let it settle at its place
+      await bubble.click({ force: true });
+    };
+    await pick('เมโทรนอม');
+    const metro = page.getByTestId('tool-metronome');
+    await expect(metro).toBeVisible();
+    await metro.getByRole('button', { name: 'เพิ่ม 5 BPM' }).click();
+    await expect(metro.getByTestId('tool-bpm')).toHaveText('85');
+    await metro.getByRole('button', { name: '3/4' }).click();
+    await metro.getByRole('button', { name: 'เริ่มเคาะ' }).click();
+    await metro.getByRole('button', { name: 'ปิดเมโทรนอม' }).click();
+    await expect(fab).toHaveClass(/has-pill/);
+    await expect(fab).toContainText('85 BPM');
+
+    // the tuner stops the metronome (its clicks would reach the microphone) and finds the D string of the fake guitar
+    await pick('จูนเนอร์');
+    const tuner = page.getByTestId('tool-tuner');
+    await expect(tuner).toBeVisible();
+    await expect(fab).not.toHaveClass(/has-pill/); // back to the +: the metronome stopped
+    await expect(tuner.getByRole('button', { name: 'สาย 4 (D) ตรงแล้ว' })).toBeVisible({ timeout: 20_000 });
+    await page.keyboard.press('Escape');
+    await expect(tuner).toHaveCount(0);
+  });
+});
+
+test('TC-PRC-21 the + button is not on admin pages @regression', async ({ adminPage }) => {
+  await adminPage.goto('/admin/lessons');
+  await expect(adminPage.getByRole('heading', { name: 'จัดการบทเรียน' })).toBeVisible();
+  await expect(adminPage.getByTestId('tools-fab')).toHaveCount(0);
+  await adminPage.goto('/dashboard');
+  await expect(adminPage.getByTestId('tools-fab')).toBeVisible();
 });

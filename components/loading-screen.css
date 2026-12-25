@@ -2,7 +2,7 @@
 .fp-loading {
   position: fixed;
   inset: 0;
-  z-index: 100; /* covers everything: header, bottom nav (20), mini player and toasts (30) */
+  z-index: 100; /* covers everything: header, bottom nav (20) and toasts (30) */
   display: grid;
   place-items: center;
   background: #0f172a;

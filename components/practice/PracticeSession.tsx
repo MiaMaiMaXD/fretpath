@@ -3,11 +3,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAudioSupported } from '@/components/StringPlayer';
 import { BEATS_PER_BAR, beatIntervalMs, clampBpm, scheduleClicks } from '@/lib/audio/metronome';
+
+/** Beats in a bar the metronome can count: 2/4, 3/4 or 4/4. */
+export type BeatsPerBar = 2 | 3 | 4;
 import { getAudioContext } from '@/lib/audio/strings';
 
 /* ------------------------------------------------------------------ timer store
-   Lives outside React so it survives page changes, and is mirrored to localStorage so it also
-   survives a refresh or a closed tab. Elapsed time is always derived from timestamps. */
+   Lives outside React and is mirrored to localStorage, so the time is still there after leaving /practice,
+   a refresh or a closed tab. Since 2026-12-24 the timer only runs while /practice is open: leaving pauses it
+   (usePauseOnLeave), and coming back shows the time it was left at. Elapsed time is derived from timestamps. */
 
 type TimerState = { startedAt: number | null; accumulatedMs: number };
 
@@ -92,13 +96,29 @@ export function usePracticeTimer() {
   return { running: t.startedAt !== null, elapsed, ...timerActions };
 }
 
+/**
+ * Pause the timer when the learner leaves /practice: going to another page, refreshing or closing the tab
+ * (2026-12-24, replacing the floating mini player). Switching to another browser tab does not count, so a learner can
+ * keep a song or a video open next to it. The metronome keeps going: the + button (ToolsFab) controls it on every page.
+ */
+export function usePauseOnLeave() {
+  useEffect(() => {
+    const leave = () => timerActions.pause();
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      leave();
+    };
+  }, []);
+}
+
 export function formatClock(ms: number): [string, string] {
   const total = Math.floor(ms / 1000);
   return [String(Math.floor(total / 60)).padStart(2, '0'), String(total % 60).padStart(2, '0')];
 }
 
 /* ------------------------------------------------------------------ metronome
-   Owned by the learner layout, so clicks keep going while the learner opens a lesson. */
+   Owned by the learner layout, so it keeps clicking on every page; the + button (ToolsFab) shows and controls it. */
 
 const LOOKAHEAD_MS = 100;
 const TICK_MS = 25;
@@ -109,6 +129,8 @@ type Metro = {
   setBpm: (n: number) => number;
   running: boolean;
   beat: number;
+  beatsPerBar: BeatsPerBar;
+  setBeatsPerBar: (n: BeatsPerBar) => void;
   start: () => void;
   stop: () => void;
 };
@@ -127,6 +149,12 @@ export function PracticeSessionProvider({ children }: { children: React.ReactNod
   const [running, setRunning] = useState(false);
   const [beat, setBeat] = useState(-1);
   const bpmRef = useRef(bpm);
+  const [beatsPerBar, setBeatsState] = useState<BeatsPerBar>(BEATS_PER_BAR);
+  const beatsRef = useRef<BeatsPerBar>(BEATS_PER_BAR);
+  const setBeatsPerBar = useCallback((n: BeatsPerBar) => {
+    beatsRef.current = n;
+    setBeatsState(n);
+  }, []);
   const pumpId = useRef<ReturnType<typeof setInterval> | null>(null);
   const lights = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -159,13 +187,14 @@ export function PracticeSessionProvider({ children }: { children: React.ReactNod
       if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05;
       const horizon = ctx.currentTime + LOOKAHEAD_MS / 1000;
       while (nextTime < horizon) {
-        scheduleClicks(ctx, bpmRef.current, nextTime, 1, next);
+        if (next >= beatsRef.current) next = 0; // the bar got shorter while running
+        scheduleClicks(ctx, bpmRef.current, nextTime, 1, next, beatsRef.current);
         // Light the beat indicator when the click actually sounds (visual only, so setTimeout precision is fine).
         const b = next;
         const t = setTimeout(() => setBeat(b), Math.max(0, (nextTime - ctx.currentTime) * 1000));
         lights.current = [...lights.current.slice(-8), t];
         nextTime += beatIntervalMs(bpmRef.current) / 1000;
-        next = (next + 1) % BEATS_PER_BAR;
+        next = (next + 1) % beatsRef.current;
       }
     };
     pump();
@@ -173,6 +202,9 @@ export function PracticeSessionProvider({ children }: { children: React.ReactNod
     setRunning(true);
   }, []);
 
-  const value = useMemo(() => ({ supported, bpm, setBpm, running, beat, start, stop }), [supported, bpm, setBpm, running, beat, start, stop]);
+  const value = useMemo(
+    () => ({ supported, bpm, setBpm, running, beat, beatsPerBar, setBeatsPerBar, start, stop }),
+    [supported, bpm, setBpm, running, beat, beatsPerBar, setBeatsPerBar, start, stop],
+  );
   return <MetroContext.Provider value={value}>{children}</MetroContext.Provider>;
 }

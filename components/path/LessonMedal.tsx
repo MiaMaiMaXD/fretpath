@@ -2,7 +2,7 @@ import type { LessonState } from '@/lib/path-state';
 
 /**
  * Medal at the end of a lesson row (option B, 2026-12-21): gold with a ribbon and a check when the lesson is
- * finished; without a ribbon, a play mark when it is open and a grey padlock while locked. Decorative: the row already says its state in text.
+ * finished; without a ribbon, a solid amber play button when it is open and a grey padlock while locked. Decorative: the row already says its state in text.
  */
 export function LessonMedal({ state }: { state: LessonState }) {
   return (
@@ -17,8 +17,9 @@ export function LessonMedal({ state }: { state: LessonState }) {
           </>
         ) : state === 'unlocked' ? (
           <>
-            <circle cx="16" cy="20" r="9" fill="#fff" stroke="#f59e0b" strokeWidth="2.2" />
-            <path d="M14 16.5l5 3.5-5 3.5z" fill="#f59e0b" />
+            {/* solid amber with a white play mark: the lesson to open next stands out (option 1, 2026-12-25) */}
+            <circle cx="16" cy="20" r="10" fill="#f59e0b" />
+            <path d="M13.6 15.6l7 4.4-7 4.4z" fill="#fff" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
           </>
         ) : (
           <>

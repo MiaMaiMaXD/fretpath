@@ -5,11 +5,13 @@ const GAP = 24;
 const TOP = 34;
 const FRET_H = 28;
 const FRETS = 4;
+/** Open-string names under the strings, thick to thin; the thin E is written small (design 2026-12-25). */
+const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
 
-export function ChordDiagram({ name }: { name: ChordName }) {
+export function ChordDiagram({ name, stringNames = false }: { name: ChordName; stringNames?: boolean }) {
   const { frets, fingers } = CHORDS[name];
   const sx = (i: number) => X0 + i * GAP;
-  const height = TOP + FRETS * FRET_H + 10;
+  const height = TOP + FRETS * FRET_H + (stringNames ? 30 : 10);
   return (
     <svg
       role="img"
@@ -51,6 +53,13 @@ export function ChordDiagram({ name }: { name: ChordName }) {
           </g>
         );
       })}
+      {stringNames
+        ? STRING_NAMES.map((n, i) => (
+            <text key={n} x={sx(i)} y={TOP + FRETS * FRET_H + 22} textAnchor="middle" fontSize={12} className="chord-str" fill="currentColor" opacity={0.7} aria-hidden="true">
+              {n}
+            </text>
+          ))
+        : null}
     </svg>
   );
 }

@@ -139,17 +139,20 @@ test('TC-ADM-08 lesson editor validation keeps values and saves nothing @regress
   }
 });
 
-test('TC-ADM-21 "กลับ" asks to save the draft: Escape stays, ไม่บันทึก leaves unsaved, บันทึกแบบร่าง saves @regression', async ({ adminPage }) => {
+test('TC-ADM-21 the breadcrumb asks to save the draft: Escape stays, ไม่บันทึก leaves unsaved, บันทึกแบบร่าง saves @regression', async ({ adminPage }) => {
   const courseId = await createCourse();
   try {
     const lessonId = await createCompleteLesson(courseId, `qa-${randomUUID().slice(0, 8)}`, 'บทเดิม', false);
     const edit = new LessonEditorPage(adminPage);
-    const back = adminPage.getByTestId('le-exit');
+    // the breadcrumb replaced "‹ กลับ" (2026-12-25); its first link goes back to the lesson list
+    const crumb = adminPage.getByRole('navigation', { name: 'ตำแหน่งในหน้าจัดการ' });
+    const back = crumb.getByRole('link', { name: 'จัดการบทเรียน' });
     const title = adminPage.getByLabel('ชื่อบทเรียน', { exact: true });
 
     // nothing changed: straight back to the list
     await edit.goto(lessonId);
-    await expect(back).toHaveText(/กลับ/);
+    await expect(crumb.locator('[aria-current="page"]')).toHaveText(/^บทที่ \d+: บทเดิม$/);
+    await expect(adminPage.getByRole('button', { name: /กลับ/ })).toHaveCount(0);
     await back.click();
     await expect(adminPage).toHaveURL(new RegExp(`/admin/lessons\\?course=${courseId}$`));
 
@@ -207,6 +210,29 @@ test('TC-ADM-22 an empty page name is marked under the field and nothing is save
     await pageTitle.fill('หน้าใหม่');
     await expect(pageTitle).not.toHaveAttribute('aria-invalid', 'true');
     await expect(adminPage.locator('#le-page-title-err')).toHaveCount(0);
+  } finally {
+    await deleteCourse(courseId);
+  }
+});
+
+test('TC-ADM-23 the editor breadcrumb names the section and leads back to it on the lesson list @regression', async ({ adminPage }) => {
+  const courseId = await createCourse();
+  try {
+    const lessonId = await createCompleteLesson(courseId, `qa-${randomUUID().slice(0, 8)}`, 'บทมีช่วง', false);
+    const db = adminClient();
+    const sec = await db.from('course_sections').insert({ course_id: courseId, title: 'จับกีตาร์ครั้งแรก', sort_order: 99 }).select('id').single();
+    expect(sec.error).toBeNull();
+    await db.from('lessons').update({ section_id: sec.data!.id }).eq('id', lessonId);
+    // a new course may already have a section, so the number is its place in the course
+    const all = await db.from('course_sections').select('id').eq('course_id', courseId).order('sort_order');
+    const n = all.data!.findIndex((x) => x.id === sec.data!.id) + 1;
+
+    await new LessonEditorPage(adminPage).goto(lessonId);
+    const crumb = adminPage.getByRole('navigation', { name: 'ตำแหน่งในหน้าจัดการ' });
+    await expect(crumb.getByRole('listitem')).toHaveText(['จัดการบทเรียน', `ช่วงที่ ${n}: จับกีตาร์ครั้งแรก`, /^บทที่ \d+: บทมีช่วง$/]);
+    await crumb.getByRole('link', { name: `ช่วงที่ ${n}: จับกีตาร์ครั้งแรก` }).click();
+    await expect(adminPage).toHaveURL(new RegExp(`/admin/lessons\\?course=${courseId}#section-${sec.data!.id}$`));
+    await expect(adminPage.locator(`#section-${sec.data!.id}`)).toBeInViewport();
   } finally {
     await deleteCourse(courseId);
   }

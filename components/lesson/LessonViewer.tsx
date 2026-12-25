@@ -315,7 +315,7 @@ function ChordPanel({ chords }: { chords: ChordName[] }) {
       <div className="lv-lab-card">
         <p className="lv-lab-name">{CHORD_LONG[current] ?? current}</p>
         <p className="lv-lab-guide">{fingerGuide(current)}</p>
-        <ChordDiagram name={current} />
+        <ChordDiagram name={current} stringNames />
       </div>
     </section>
   );

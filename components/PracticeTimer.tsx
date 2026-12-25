@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { formatClock, usePracticeTimer } from '@/components/practice/PracticeSession';
+import { formatClock, usePauseOnLeave, usePracticeTimer } from '@/components/practice/PracticeSession';
 import { minutesFromElapsed } from '@/lib/timer';
 
 const LONG_MS = 3 * 60 * 60 * 1000;
 
-/** Stage timer on /practice. State lives in the session store, so it keeps running on other pages. */
+/** Stage timer on /practice. Leaving the page pauses it; the time is kept for when the learner comes back. */
 export function PracticeTimer({ onFinish, week }: { onFinish: (minutes: number) => void; week: React.ReactNode }) {
   const { running, elapsed, start, pause, reset } = usePracticeTimer();
+  usePauseOnLeave();
   const [used, setUsed] = useState<string | null>(null);
   const [mm, ss] = formatClock(elapsed);
   const kicker = running ? 'กำลังจับเวลา' : elapsed > 0 ? 'พักเวลาไว้' : 'พร้อมซ้อมแล้วกดเริ่มได้เลย';

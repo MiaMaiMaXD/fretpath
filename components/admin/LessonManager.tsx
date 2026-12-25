@@ -85,7 +85,7 @@ export function LessonManager({ courseId, units, order }: { courseId: string; un
       </p>
       {view.length === 0 ? <p className="empty">ยังไม่มีช่วงบทเรียน กด “เพิ่มช่วงบทเรียน” เพื่อเริ่ม</p> : null}
       {view.map((u) => (
-        <section key={u.id} className="unit" aria-label={label(u)} data-testid="lm-section">
+        <section key={u.id} id={`section-${u.id}`} className="unit" aria-label={label(u)} data-testid="lm-section">
           <div className="unit-head">
             <span className={`badge ${u.published ? 'pub' : 'draft'}`}>{u.published ? 'เผยแพร่' : 'แบบร่าง'}</span>
             {editing === u.id ? (

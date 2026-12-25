@@ -21,6 +21,7 @@ export default async function EditLessonPage({ params }: { params: Promise<{ id:
         lessonId={lesson.id}
         courseId={lesson.courseId}
         no={lesson.no}
+        section={lesson.section}
         status={lesson.status}
         live={{
           info: { title: lesson.title, summary: lesson.summary, chords: lesson.chords },

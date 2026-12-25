@@ -37,13 +37,13 @@ function click(ctx: AudioContext, time: number, accent: boolean): void {
  * Schedules `count` clicks on the AudioContext clock starting at `startTime` (seconds) and returns their times.
  * `firstBeat` is the beat index (0-based, counted from the start of a bar) of the first click.
  */
-export function scheduleClicks(ctx: AudioContext, bpm: number, startTime: number, count: number, firstBeat = 0): number[] {
+export function scheduleClicks(ctx: AudioContext, bpm: number, startTime: number, count: number, firstBeat = 0, beatsPerBar = BEATS_PER_BAR): number[] {
   const step = beatIntervalMs(bpm) / 1000;
   const times: number[] = [];
   for (let i = 0; i < count; i += 1) {
     const t = startTime + i * step;
     times.push(t);
-    click(ctx, t, (firstBeat + i) % BEATS_PER_BAR === 0);
+    click(ctx, t, (firstBeat + i) % beatsPerBar === 0);
   }
   return times;
 }
