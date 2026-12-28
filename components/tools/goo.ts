@@ -10,14 +10,11 @@
 type Spring = { x: number; v: number; t: number; k: number; c: number };
 
 /** Springs from the Goo Menu tokens, written as [stiffness, damping]. */
-const OUT: [number, number] = [230, 15]; // bubbles flying out
+const OUT: [number, number] = [320, 36]; // bubbles flying out: damped so they land without wobbling (2026-12-28; the token was 230 15)
 const IN: [number, number] = [520, 34]; // bubbles returning
 const RELEASE: [number, number] = [300, 12]; // snap back after a drag
 const PILL: [number, number] = [260, 17]; // + stretching into the status pill
-const RADIUS = 96; // px, bubble distance from the +
 const STAGGER = 0.045; // s between bubbles
-const BUBBLE = 52;
-const MAIN = 64;
 /** Room for the bubbles to the left of and above the + (the layers are drawn from here). */
 const BOX = 260;
 
@@ -25,6 +22,8 @@ export type GooItem = { label: string; icon: string };
 export type Goo = {
   /** Show a short status in place of the + (html), or go back to the + with null. */
   setPill: (html: string | null) => void;
+  /** A panel is open: the + stays an × and closes it (design "Tools", 2026-12-28). */
+  setActive: (on: boolean) => void;
   close: () => void;
   destroy: () => void;
 };
@@ -32,8 +31,20 @@ export type Goo = {
 const svg = (paths: string, width = 1.9) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
-export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: number) => void, onOpenChange: (open: boolean) => void): Goo {
+export function createGoo(
+  root: HTMLElement,
+  items: GooItem[],
+  onPick: (index: number) => void,
+  onOpenChange: (open: boolean) => void,
+  onDismiss: () => void,
+): Goo {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // sizes come from tools.css (--goo-main, --goo-bubble, --goo-radius) so the phone layout can use smaller ones (2026-12-28)
+  const css = getComputedStyle(root);
+  const px = (name: string, fallback: number) => parseFloat(css.getPropertyValue(name)) || fallback;
+  const MAIN = px('--goo-main', 56); // the +
+  const BUBBLE = px('--goo-bubble', 52);
+  const RADIUS = px('--goo-radius', 92); // bubble distance from the +
   const S = (x: number, k = 400, c = 30): Spring => ({ x, v: 0, t: x, k, c });
   // with reduced motion every spring is critically damped: it still moves, but never overshoots
   const tune = (s: Spring, k: number, c: number) => {
@@ -53,8 +64,8 @@ export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: n
   ui.className = 'goo-ui';
   root.append(layer, ui);
 
-  // bottom-right corner: the first bubble goes left, the second straight up
-  const angles = [-178, -92];
+  // bottom-right corner (design "Tools", 2026-12-28): the first bubble straight up, the second to the left
+  const angles = [-90, 180];
   const home = items.map((_, i) => {
     const a = ((angles[i] ?? -135) * Math.PI) / 180;
     return { x: Math.cos(a) * RADIUS, y: Math.sin(a) * RADIUS };
@@ -66,7 +77,7 @@ export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: n
   const mainBtn = document.createElement('button');
   mainBtn.type = 'button';
   mainBtn.className = 'goo-btn goo-main';
-  mainBtn.setAttribute('aria-label', 'เครื่องมือซ้อม: เมโทรนอม และจูนเนอร์');
+  mainBtn.setAttribute('aria-label', 'เครื่องมือซ้อม: ตั้งสายกีตาร์ และเมโทรนอม');
   mainBtn.setAttribute('aria-expanded', 'false');
   mainBtn.dataset.testid = 'tools-fab';
   mainBtn.innerHTML = `<span class="goo-plus">${svg('<path d="M12 5v14M5 12h14"/>', 2.4)}</span><span class="goo-pill"></span>`;
@@ -85,7 +96,7 @@ export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: n
   };
   const bubs: Bubble[] = items.map(({ label, icon }) => {
     const blob = document.createElement('div');
-    blob.className = 'goo-blob';
+    blob.className = 'goo-blob goo-blob-bub';
     blob.style.width = blob.style.height = `${BUBBLE}px`;
     layer.appendChild(blob);
     const btn = document.createElement('button');
@@ -101,6 +112,7 @@ export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: n
   ui.appendChild(mainBtn);
 
   let open = false;
+  let active = false;
   let pill: string | null = null;
   let clock = 0;
   const timers: { t: number; fn: () => void }[] = [];
@@ -115,14 +127,14 @@ export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: n
     root.classList.toggle('open', v);
     mainBtn.setAttribute('aria-expanded', String(v));
     if (v) showPill(null);
-    main.rot.t = v ? 135 : 0;
+    main.rot.t = v || active ? 135 : 0;
     main.sc.v -= v ? 3 : 1.6;
     bubs.forEach((b, i) => {
       b.btn.tabIndex = v ? 0 : -1;
       if (v) {
         sendTo(b, i * STAGGER, home[i], OUT);
         b.s.t = 1;
-        tune(b.s, 300, 14);
+        tune(b.s, 300, 35); // grow in without bouncing
       } else {
         sendTo(b, (bubs.length - 1 - i) * STAGGER * 0.66, { x: 0, y: 0 }, IN);
         b.s.t = 0.5;
@@ -158,6 +170,7 @@ export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: n
 
   on(mainBtn, 'click', (e) => {
     e.stopPropagation();
+    if (active && !open) return onDismiss(); // the × of an open panel closes the panel
     setOpen(!open);
     if (!open) after(0.05, () => showPill(pill));
   });
@@ -309,6 +322,11 @@ export function createGoo(root: HTMLElement, items: GooItem[], onPick: (index: n
     setPill(html) {
       pill = html;
       showPill(html);
+    },
+    setActive(on) {
+      active = on;
+      mainBtn.setAttribute('aria-label', on ? 'ปิดเครื่องมือ' : 'เครื่องมือซ้อม: ตั้งสายกีตาร์ และเมโทรนอม');
+      if (!open) main.rot.t = on ? 135 : 0;
     },
     close: () => setOpen(false),
     destroy() {

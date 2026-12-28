@@ -7,9 +7,6 @@ import type { PathLesson } from '@/lib/path-state';
 
 export const FRET_COUNT = 22;
 
-/** Inlay positions on a real fretboard (fret numbers, = lesson numbers on the path); 12 is the double dot. */
-export const INLAYS: ReadonlySet<number> = new Set([3, 5, 7, 9, 12, 15, 17, 19, 21]);
-
 export type PathUnit = { name: string; from: number; to: number };
 
 export const UNITS: readonly PathUnit[] = [

@@ -3,7 +3,6 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { createPracticeLog } from '@/app/(learner)/practice/actions';
 import { FormMessage } from '@/components/FormMessage';
-import { Metronome } from '@/components/Metronome';
 import { timerActions } from '@/components/practice/PracticeSession';
 import { useStageFullscreen } from '@/components/practice/useStageFullscreen';
 import { PracticeFields, type LessonOption } from '@/components/PracticeFields';
@@ -74,7 +73,6 @@ export function PracticeForm({ today, lessons, week }: { today: string; lessons:
           }}
           week={week}
         />
-        <Metronome />
         <button
           type="button"
           className="stage-full"

@@ -11,14 +11,31 @@ export function beatIntervalMs(bpm: number): number {
   return 60000 / bpm;
 }
 
-/** Short click; the first beat of a 4/4 bar is higher pitched and louder. */
-function click(ctx: AudioContext, time: number, accent: boolean): void {
+/**
+ * How strong a beat is: 2 = the first beat of the bar, 1 = the second big beat of a 6/8 bar (beat 4, design 2026-12-28),
+ * 0 = every other beat. 6/8 is counted 1 2 3 4 5 6 with the weight on 1 and 4, as lesson 21 teaches.
+ */
+export function accentOf(beat: number, beatsPerBar: number): 0 | 1 | 2 {
+  const b = ((beat % beatsPerBar) + beatsPerBar) % beatsPerBar;
+  if (b === 0) return 2;
+  if (beatsPerBar === 6 && b === 3) return 1;
+  return 0;
+}
+
+const CLICK = [
+  { hz: 1000, gain: 0.2 },
+  { hz: 1300, gain: 0.28 },
+  { hz: 1600, gain: 0.35 },
+];
+
+/** Short click; a stronger beat is higher pitched and louder. */
+function click(ctx: AudioContext, time: number, accent: 0 | 1 | 2): void {
   try {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'square';
-    osc.frequency.value = accent ? 1600 : 1000;
-    gain.gain.setValueAtTime(accent ? 0.35 : 0.2, time);
+    osc.frequency.value = CLICK[accent].hz;
+    gain.gain.setValueAtTime(CLICK[accent].gain, time);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -43,7 +60,7 @@ export function scheduleClicks(ctx: AudioContext, bpm: number, startTime: number
   for (let i = 0; i < count; i += 1) {
     const t = startTime + i * step;
     times.push(t);
-    click(ctx, t, (firstBeat + i) % beatsPerBar === 0);
+    click(ctx, t, accentOf(firstBeat + i, beatsPerBar));
   }
   return times;
 }

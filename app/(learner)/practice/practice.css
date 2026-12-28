@@ -1,4 +1,4 @@
-/* Practice room (design B): dark stage with timer + metronome, a log sheet, recent sessions.
+/* Practice room (design B): dark stage with the timer (the metronome is on the + button since 2026-12-25), a log sheet, recent sessions.
    Scoped under .fp-prac. Light panels set their own colours so they read correctly when the browser is in dark mode. */
 
 .fp-prac {
@@ -291,4 +291,36 @@
   .fp-prac .stage.is-full .step { width: 38px; height: 38px; }
   .fp-prac .stage.is-full .tempos { gap: 10px; margin-top: 18px; }
   .fp-prac .stage.is-full .tempos button { font-size: 1.2rem; padding: 4px 8px; }
+}
+
+/* ---------------------------------------------------------------- timer only, centred (design "Training Log", 2026-12-28)
+   the metronome moved to the + button, so the stage is one centred timer; full screen is the same, larger */
+.fp-prac .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 64px 40px 56px; border-color: #475569; }
+.fp-prac .stage-timer { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.fp-prac .stage-timer .kicker { justify-content: center; gap: 12px; color: #fff; font-size: 1.05rem; font-weight: 600; }
+.fp-prac .stage-timer .rec { width: 14px; height: 14px; background: #fff; }
+.fp-prac .stage-timer.is-running .kicker { color: #ef4444; }
+.fp-prac .stage-timer.is-running .rec { background: #ef4444; }
+.fp-prac .stage-timer .clock { margin: 18px 0 40px; font-size: clamp(5rem, 13vw, 8.5rem); font-weight: 700; letter-spacing: -.02em; }
+.fp-prac .stage-timer .clock .colon { color: #fff; }
+.fp-prac .stage-actions { justify-content: center; gap: 16px; }
+.fp-prac .stage-actions .btn-ghost:disabled { background: #3b4a5e; color: #8b97a8; }
+.fp-prac .stage-actions .btn-quiet { color: #fff; font-weight: 600; }
+.fp-prac .stage-week { margin: 28px auto 0; max-width: 420px; width: 100%; }
+.fp-prac .stage-week p { color: #64748b; font-size: 1rem; }
+.fp-prac .stage-week b { margin: 0 4px; font-size: 1.15rem; }
+.fp-prac .stage.is-full { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; }
+.fp-prac .stage.is-full > section { max-width: none; }
+.fp-prac .stage.is-full .stage-timer .kicker { font-size: 1.6rem; gap: 16px; }
+.fp-prac .stage.is-full .stage-timer .rec { width: 18px; height: 18px; }
+.fp-prac .stage.is-full .stage-timer .clock { margin: 26px 0 64px; font-size: clamp(6rem, min(16vw, 30vh), 13rem); }
+.fp-prac .stage.is-full .stage-actions .btn-big { min-width: 210px; padding: 12px 40px; font-size: 1.3rem; }
+.fp-prac .stage.is-full .stage-actions .btn-quiet { font-size: 1.3rem; }
+.fp-prac .stage.is-full .stage-week { max-width: none; margin-top: 34px; }
+.fp-prac .stage.is-full .stage-week p { font-size: 1.35rem; }
+.fp-prac .stage.is-full .stage-week b { font-size: 1.6rem; }
+@media (max-width: 560px) {
+  .fp-prac .stage { padding: 44px 18px 32px; }
+  .fp-prac .stage-actions { gap: 10px; }
+  .fp-prac .stage-actions .btn-big { min-width: 0; flex: 1 1 140px; }
 }

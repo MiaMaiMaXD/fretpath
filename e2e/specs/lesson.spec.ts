@@ -47,14 +47,11 @@ test('TC-LSN-07 breadcrumb and ออก lead back, and the lesson reopens where
   await expect(page.getByRole('button', { name: 'กลับ', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'ออก', exact: true }).click();
   await expect(page).toHaveURL(/\/path$/);
-  // on the quiz step the lesson's name goes back to its first page
+  // on the quiz step the lesson is still the last step: no "› แบบทดสอบ" (2026-12-28)
   await lesson.goto('guitar-anatomy-tuning');
   await lesson.toQuizIntro();
-  await expect(crumb.locator('[aria-current="page"]')).toHaveText('แบบทดสอบ');
-  await crumb.getByRole('button', { name: /^บทที่ 1: / }).click();
-  await expect(page.getByText(/^หน้า 1\/\d+$/)).toBeVisible();
+  await expect(crumb.getByRole('listitem')).toHaveText(['เส้นทางการเรียน', /^บทที่ 1: /]);
   // leaving through the breadcrumb remembers the page too
-  await lesson.toQuizIntro();
   await crumb.getByRole('link', { name: 'เส้นทางการเรียน' }).click();
   await expect(page).toHaveURL(/\/path$/);
   await lesson.goto('guitar-anatomy-tuning');

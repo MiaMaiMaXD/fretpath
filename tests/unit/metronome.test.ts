@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beatIntervalMs, clampBpm, scheduleClicks } from '@/lib/audio/metronome';
+import { accentOf, beatIntervalMs, clampBpm, scheduleClicks } from '@/lib/audio/metronome';
 
 function fakeCtx() {
   const node = () => ({ connect: () => {}, disconnect: () => {}, start: () => {}, stop: () => {}, onended: null });
@@ -34,5 +34,15 @@ describe('scheduleClicks', () => {
   });
   it('returns nothing for count 0', () => {
     expect(scheduleClicks(fakeCtx(), 120, 1.0, 0)).toEqual([]);
+  });
+});
+
+describe('accentOf', () => {
+  it('puts the weight on the first beat of 2/4, 3/4 and 4/4', () => {
+    expect([0, 1, 2, 3].map((b) => accentOf(b, 4))).toEqual([2, 0, 0, 0]);
+    expect([0, 1, 2, 3].map((b) => accentOf(b, 3))).toEqual([2, 0, 0, 2]);
+  });
+  it('puts the weight on 1 and 4 of 6/8', () => {
+    expect([0, 1, 2, 3, 4, 5].map((b) => accentOf(b, 6))).toEqual([2, 0, 0, 1, 0, 0]);
   });
 });
