@@ -72,11 +72,21 @@ test('TC-ADM-14 preview shows draft lesson as learners would see it @regression'
     await expect(adminPage.getByRole('heading', { level: 1, name: /บทร่างตัวอย่าง/ })).toBeVisible();
     await expect(adminPage.getByRole('heading', { name: 'หัวข้อย่อยตัวอย่าง' })).toBeVisible();
 
-    // the quiz step lists the questions without marking the right answer
+    // page 1 has ออก as learners do; it goes back to the editor
+    await expect(adminPage.getByTestId('lesson-exit')).toHaveText('ออก');
+
+    // the quiz step is the learners' quiz (2026-12-28): intro, questions without the key, marked on the page, not saved
     await adminPage.getByRole('button', { name: 'ถัดไป' }).click();
+    await expect(adminPage.getByTestId('quiz-start')).toBeVisible();
+    await adminPage.getByTestId('quiz-start').click();
     await expect(adminPage.getByText('ข้อทดสอบ')).toBeVisible();
     await expect(adminPage.getByText('ผิด', { exact: true })).toBeVisible();
     await expect(adminPage.getByText('ข้อที่ถูก')).toHaveCount(0);
+    await adminPage.getByText('ถูก', { exact: true }).click();
+    await adminPage.getByRole('button', { name: 'ส่งคำตอบ' }).click();
+    await expect(adminPage.getByTestId('quiz-score')).toHaveText('100%');
+    const saved = await adminClient().from('quiz_attempts').select('id', { count: 'exact', head: true }).eq('lesson_id', id);
+    expect(saved.count).toBe(0);
 
     await adminPage.getByRole('button', { name: /กลับไปหน้าแก้ไขบทเรียน/ }).click();
     await expect(edit.status()).toBeVisible();

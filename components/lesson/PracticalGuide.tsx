@@ -96,13 +96,8 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
               <path d="M80 88v18M62 108h36" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
             </svg>
             <p>
-              เบราว์เซอร์จะถามขึ้นมาด้านบน ให้กด
-              <br />
-              “อนุญาต”
-              <br />
-              เสียงจะถูกตรวจในเครื่องนี้เท่านั้น
-              <br />
-              ไม่มีการอัดหรือส่งเสียงออกไป
+              เบราว์เซอร์จะถามสิทธิ์ใช้ไมโครโฟนที่ด้านบนของหน้าจอ ให้กด <b className="pc-guide-hl">“อนุญาต”</b>{' '}
+              เสียงถูกตรวจในเครื่องนี้เท่านั้น ไม่มีการอัดหรือส่งเสียงออกไป
             </p>
           </li>
           <li>
@@ -111,16 +106,8 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
               <span>C</span>
             </div>
             <p>
-              หน้าจอจะบอกแค่ชื่อคอร์ด
-              <br />
-              ไม่มีภาพตำแหน่งนิ้ว วางนิ้วให้ครบ
-              <br />
-              แล้วค้างไว้จนดีดครบทุกสาย
-            </p>
-            <p>
-              เวลาถือกีตาร์ สาย 6 คือสายบนสุด
-              <br />
-              (ใกล้หน้าเรา) ดีดตามสายที่หน้าจอบอก
+              หน้าจอจะบอก<b className="pc-guide-hl">แค่ชื่อคอร์ด</b> ไม่มีภาพตำแหน่งนิ้ว วางนิ้วให้ครบ แล้วค้างไว้จนดีดครบทุกสาย
+              เวลาถือกีตาร์ <b className="pc-guide-hl">สาย 6 คือสายบนสุด</b> (ใกล้หน้าเรา) ดีดตามสายที่หน้าจอบอก
             </p>
           </li>
           <li>
@@ -142,32 +129,28 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
               <path d="M60 87h192" stroke="#fbbf24" strokeOpacity=".3" strokeWidth="12" />
               <path d="M60 87h192" stroke="#fbbf24" strokeWidth="3.6" />
               <path d="M60 111h192M60 135h192" stroke="#fff" strokeWidth="3" />
-              <path d="M273 9l12 12M285 9l-12 12" stroke="#0f172a" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M273 9l12 12M285 9l-12 12" stroke="#94a3b8" strokeWidth="2.4" strokeLinecap="round" />
               <path d="M273 39l4.5 4.5 8.5-8.5M273 63l4.5 4.5 8.5-8.5" fill="none" stroke="#10b981" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M273 80l13 7-13 7z" fill="#fbbf24" />
               <path d="M276 105v12M282 105v12M276 129v12M282 129v12" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
             </svg>
-            <p>
-              ดีดสายกีตาร์ตามที่หน้าจอกำหนด
-              <br />
-              โดยสังเกตสัญลักษณ์แต่ละสาย
-            </p>
+            <p>ดีดทีละสายตามที่หน้าจอกำหนด แล้วสังเกตสัญลักษณ์ของแต่ละสาย</p>
             <ul className="pc-guide-legend">
               <li>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                สีเขียว หมายถึง ดีดสายถูกต้องแล้ว
+                <span><b className="pc-c-green">สีเขียว</b> ดีดสายถูกต้องแล้ว</span>
               </li>
               <li>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="#fbbf24" /></svg>
-                สีเหลือง หมายถึง สายที่ต้องดีดในขณะนี้
+                <span><b className="pc-c-amber">สีเหลือง</b> สายที่ต้องดีดตอนนี้</span>
               </li>
               <li>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>
-                สีขาว หมายถึง สายที่ยังไม่ได้ดีด
+                <span><b>สีขาว</b> สายที่ยังไม่ได้ดีด</span>
               </li>
               <li>
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#0f172a" strokeWidth="2.4" strokeLinecap="round" /></svg>
-                หมายถึง สายที่ไม่ต้องดีด
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#94a3b8" strokeWidth="2.4" strokeLinecap="round" /></svg>
+                <span><b className="pc-c-grey">กากบาท</b> สายที่ไม่ต้องดีด</span>
               </li>
             </ul>
           </li>
@@ -176,19 +159,12 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
             {/* the designer's tuning picture (2026-12-15) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="pc-guide-art pc-guide-img" src="/images/practical-guide-tuner.png" alt="" width={285} height={177} />
+            {/* our own tuner first, then a phone app (wording by the team, 2026-12-28); no hand line breaks, so the card wraps evenly */}
             <p>
-              แนะนำให้ตั้งสายกีตาร์ให้ตรงตามมาตรฐาน
-              <br />
-              ก่อนเริ่มฝึก โดยสามารถ
-              <b className="pc-guide-hl">
-                ดาวน์โหลดแอป
-                <br />
-                Guitar Tuner บนโทรศัพท์มือถือ
-              </b>
-              <br />
-              เพื่อช่วยตรวจสอบและปรับเสียงสายกีตาร์
-              <br />
-              ให้ถูกต้องได้ง่ายขึ้น
+              แนะนำให้ตั้งสายกีตาร์ให้ตรงตามมาตรฐานก่อนเริ่มฝึก โดยสามารถ
+              <b className="pc-guide-hl">กดปุ่ม ＋ มุมขวาล่าง แล้วเลือก <span className="pc-nowrap">&quot;ตั้งสายกีตาร์&quot;</span></b> หรือ
+              <b className="pc-guide-hl">ดาวน์โหลดแอป Guitar Tuner บนโทรศัพท์มือถือ</b>{' '}
+              เพื่อช่วยตรวจสอบและปรับเสียงสายกีตาร์ให้ถูกต้องได้ง่ายขึ้น
             </p>
           </li>
         </ol>

@@ -33,6 +33,7 @@ export function QuizPanel({
   onBack,
   backHref,
   onRestart,
+  grade,
 }: {
   quiz: LearnerQuiz;
   /** e.g. "หน้า 3/3" on the intro */
@@ -44,6 +45,8 @@ export function QuizPanel({
   backHref?: string;
   /** "เรียนอีกครั้ง" inside a lesson: back to its first page (the standalone quiz page links to the lesson instead) */
   onRestart?: () => void;
+  /** admin preview: answers are marked on the page, nothing is saved */
+  grade?: React.ComponentProps<typeof QuizForm>['grade'];
 }) {
   const [step, setStep] = useState(start);
   // the practical question stays passed for this visit (e.g. after กลับ to the intro, or a retry)
@@ -63,6 +66,7 @@ export function QuizPanel({
         onPracticalPassed={() => setPracticalPassed(true)}
         title={quiz.title}
         onBack={() => setStep('intro')}
+        grade={grade}
       />
     );
   }

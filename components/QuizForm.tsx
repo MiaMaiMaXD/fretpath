@@ -50,6 +50,7 @@ export function QuizForm({
   practical = null,
   practicalPassed = false,
   onPracticalPassed,
+  grade,
 }: {
   lessonId: string;
   /** the lesson's slug: "เรียนอีกครั้ง" on the pass result goes back to it */
@@ -64,6 +65,8 @@ export function QuizForm({
   title?: string;
   /** กลับ: back to the quiz intro */
   onBack?: () => void;
+  /** admin preview (2026-12-28): marks the answers here instead of sending them; nothing is saved */
+  grade?: (answers: { question_id: string; choice_id: string }[], practicalPassed: boolean) => QuizResult;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   // ส่งคำตอบ was pressed with something unfinished: that is marked in red until the learner does anything else
@@ -99,15 +102,16 @@ export function QuizForm({
 
   // bring back answers picked before กลับ / leaving the page (after hydration: storage is client-only)
   useEffect(() => {
+    if (grade) return; // the preview keeps no draft
     const saved = readDraft(lessonId, questions);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from localStorage
     if (Object.keys(saved).length > 0) setAnswers(saved);
-  }, [lessonId, questions]);
+  }, [lessonId, questions, grade]);
 
   function choose(questionId: string, choiceId: string) {
     setAnswers((a) => {
       const next = { ...a, [questionId]: choiceId };
-      writeDraft(lessonId, next);
+      if (!grade) writeDraft(lessonId, next);
       return next;
     });
   }
@@ -121,6 +125,11 @@ export function QuizForm({
     setError(null);
     setFailedNetwork(false);
     const payload = questions.map((q) => ({ question_id: q.id, choice_id: answers[q.id] }));
+    if (grade) {
+      setResult(grade(payload, practicalPassed));
+      inFlight.current = false;
+      return;
+    }
     startTransition(async () => {
       try {
         const res = await submitQuiz(lessonId, payload, practicalPassed);

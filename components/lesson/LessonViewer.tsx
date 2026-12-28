@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChordDiagram } from '@/components/ChordDiagram';
 import { useAudioSupported } from '@/components/StringPlayer';
 import { YouTubeEmbed } from '@/components/YouTubeEmbed';
@@ -10,6 +10,7 @@ import { chordFrequencies, fingerGuide, type ChordName } from '@/lib/audio/chord
 import { getAudioContext, pluck } from '@/lib/audio/strings';
 import { PracticalBadge } from './PracticalBadge';
 import { QuizPanel, type LearnerQuiz } from './QuizPanel';
+import type { QuizResult } from '@/lib/quiz';
 import './lesson-viewer.css';
 
 export type ViewerPage =
@@ -18,7 +19,8 @@ export type ViewerPage =
   | { key: string; kind: 'quiz'; title: string };
 
 export type ViewerQuestion =
-  | { key: string; kind: 'choice'; prompt: string; choices: string[] }
+  /** correct: index of the right choice (admin preview marks answers with it) */
+  | { key: string; kind: 'choice'; prompt: string; choices: string[]; correct?: number | null }
   | { key: string; kind: 'practical'; prompt: string; chords: ChordName[] };
 
 /** Where a learner stopped in a lesson, kept on this device by "บันทึกและออกจากบทเรียน". */
@@ -27,7 +29,8 @@ const placeKey = (slug: string) => `fp-lesson-page:${slug}`;
 /**
  * A lesson one page at a time (2026-11 flow): chord lab on the left, the page in a white card with
  * กลับ / ถัดไป (ออก instead of กลับ on the first page for learners), then the quiz intro and quiz full width. Used by learners (graded quiz) and by the admin
- * preview (quiz step shows the questions, ungraded). Text page HTML must already be safe.
+ * preview, which looks the same (2026-12-28): its quiz has the same intro and quiz screen, marked on the page and
+ * never saved. Text page HTML must already be safe.
  */
 export function LessonViewer({
   no,
@@ -42,6 +45,7 @@ export function LessonViewer({
   questions = [],
   quiz,
   onExit,
+  maxAttempts = null,
 }: {
   no: number;
   title: string;
@@ -60,6 +64,8 @@ export function LessonViewer({
   questions?: ViewerQuestion[];
   /** preview: back to the editor */
   onExit?: () => void;
+  /** preview: the quiz's attempt limit, shown on the intro as learners see it */
+  maxAttempts?: number | null;
 }) {
   const router = useRouter();
   const [i, setI] = useState(0);
@@ -67,8 +73,14 @@ export function LessonViewer({
   const first = useRef(true);
   const page = pages[i];
   const last = i === pages.length - 1;
-  // learners take the quiz full width; the admin preview keeps its side column (and its way back to the editor)
-  const onQuiz = page?.kind === 'quiz' && mode === 'learner';
+  // the admin preview gets the learners' quiz too, marked on the page (2026-12-28)
+  const previewQuiz = useMemo(
+    () => (mode === 'preview' ? buildPreviewQuiz(no, pages, questions, passScore, maxAttempts) : null),
+    [mode, no, pages, questions, passScore, maxAttempts],
+  );
+  const shownQuiz = mode === 'learner' ? quiz : previewQuiz?.quiz;
+  // the quiz is taken full width, by learners and in the preview
+  const onQuiz = page?.kind === 'quiz' && Boolean(shownQuiz);
 
   // pick up where the learner left off
   useEffect(() => {
@@ -131,9 +143,10 @@ export function LessonViewer({
       )}
 
       <section className="lv-card lv-main" aria-live="polite">
-        {page?.kind === 'quiz' && mode === 'learner' && quiz ? (
+        {page?.kind === 'quiz' && shownQuiz ? (
           <QuizPanel
-            quiz={quiz}
+            quiz={shownQuiz}
+            grade={previewQuiz?.grade}
             pageLabel={`หน้า ${i + 1}/${pages.length}`}
             onBack={i > 0 ? () => setI(i - 1) : undefined}
             onRestart={() => setI(0)}
@@ -178,8 +191,8 @@ export function LessonViewer({
 
             <nav className="lv-nav" aria-label="เปลี่ยนหน้า">
               {/* the first page has nothing before it, so learners get ออก there and กลับ on every later page */}
-              {mode === 'learner' && i === 0 ? (
-                <button type="button" className="lv-pill slate" onClick={saveAndExit} data-testid="lesson-exit">
+              {(mode === 'learner' || onExit) && i === 0 ? (
+                <button type="button" className="lv-pill slate" onClick={mode === 'learner' ? saveAndExit : onExit} data-testid="lesson-exit">
                   ออก
                 </button>
               ) : (
@@ -358,4 +371,57 @@ function PageList({ pages, current, onPick }: { pages: ViewerPage[]; current: nu
       </ol>
     </nav>
   );
+}
+
+/**
+ * The admin preview's quiz (2026-12-28): the editor's questions in the learners' shape, and a marker that scores
+ * them the way the server does (one point per right choice, plus one per chord once the practical part has passed).
+ */
+function buildPreviewQuiz(
+  no: number,
+  pages: ViewerPage[],
+  questions: ViewerQuestion[],
+  passScore: number,
+  maxAttempts: number | null,
+): { quiz: LearnerQuiz; grade: (a: { question_id: string; choice_id: string }[], practicalPassed: boolean) => QuizResult } | null {
+  const choice = questions.filter((q) => q.kind === 'choice');
+  const practicalQ = questions.find((q) => q.kind === 'practical');
+  if (choice.length === 0 && !practicalQ) return null;
+  const quiz: LearnerQuiz = {
+    lessonId: 'preview',
+    slug: '',
+    lessonNo: no,
+    title: pages.find((p) => p.kind === 'quiz')?.title || 'แบบทดสอบท้ายบท',
+    passScore,
+    questions: choice.map((q) => ({ id: q.key, prompt: q.prompt, imageUrl: null, choices: q.choices.map((text, ci) => ({ id: `${q.key}:${ci}`, text })) })),
+    practical: practicalQ ? { id: practicalQ.key, prompt: practicalQ.prompt, chords: practicalQ.chords } : null,
+    maxAttempts,
+    attemptsLeft: maxAttempts,
+    retryAt: null,
+  };
+  const grade = (answers: { question_id: string; choice_id: string }[], practicalPassed: boolean): QuizResult => {
+    const results = answers.map((a) => {
+      const q = choice.find((x) => x.key === a.question_id);
+      const right = q && q.correct !== null && q.correct !== undefined ? `${q.key}:${q.correct}` : null;
+      return { question_id: a.question_id, choice_id: a.choice_id, is_correct: a.choice_id === right };
+    });
+    const chordPoints = practicalQ ? practicalQ.chords.length : 0;
+    const points = results.filter((r) => r.is_correct).length + (practicalPassed ? chordPoints : 0);
+    const max = choice.length + chordPoints;
+    const pct = max ? Math.round((points / max) * 100) : 0;
+    return {
+      attempt_id: 'preview',
+      score_pct: pct,
+      passed: pct >= passScore,
+      pass_score: passScore,
+      next_lesson_slug: null,
+      attempts_left: maxAttempts,
+      points,
+      max_points: max,
+      practical_points: chordPoints,
+      practical_passed: practicalPassed,
+      results,
+    };
+  };
+  return { quiz, grade };
 }
