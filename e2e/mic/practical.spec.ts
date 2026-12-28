@@ -199,19 +199,41 @@ test.describe('tools button', () => {
     await expect(metro).toBeVisible();
     await metro.getByRole('button', { name: 'เพิ่ม 5 BPM' }).click();
     await expect(metro.getByTestId('tool-bpm')).toHaveText('85');
-    await metro.getByRole('button', { name: '3/4' }).click();
+    await metro.getByRole('radio', { name: '3/4' }).click();
+    await expect(metro.getByTestId('tool-beats')).toHaveAttribute('aria-label', '3 จังหวะต่อห้อง');
+    await metro.getByRole('radio', { name: '6/8' }).click();
+    await expect(metro.getByRole('radio', { name: '6/8' })).toHaveAttribute('aria-checked', 'true');
+    await expect(metro.getByTestId('tool-beats').locator('i')).toHaveCount(6);
+    await expect(metro.getByTestId('tool-beats').locator('i.acc')).toHaveCount(2);
     await metro.getByRole('button', { name: 'เริ่มเคาะ' }).click();
+    await expect(metro.getByRole('button', { name: 'หยุด', exact: true })).toBeVisible();
+    // the ⓘ opens "ข้อควรรู้ของเมโทรนอม"; Escape closes only the guide
+    await metro.getByRole('button', { name: 'ข้อควรรู้ของเมโทรนอม' }).click();
+    await expect(page.getByRole('dialog', { name: 'ข้อควรรู้ของเมโทรนอม' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'ข้อควรรู้ของเมโทรนอม' })).toHaveCount(0);
+    await expect(metro).toBeVisible();
     await metro.getByRole('button', { name: 'ปิดเมโทรนอม' }).click();
     await expect(fab).toHaveClass(/has-pill/);
     await expect(fab).toContainText('85 BPM');
 
     // the tuner stops the metronome (its clicks would reach the microphone) and finds the D string of the fake guitar
-    await pick('จูนเนอร์');
+    await pick('ตั้งสายกีตาร์');
     const tuner = page.getByTestId('tool-tuner');
     await expect(tuner).toBeVisible();
     await expect(fab).not.toHaveClass(/has-pill/); // back to the +: the metronome stopped
-    await expect(tuner.getByRole('button', { name: 'สาย 4 (D) ตรงแล้ว' })).toBeVisible({ timeout: 20_000 });
-    await page.keyboard.press('Escape');
+    await expect(tuner.getByRole('switch', { name: 'ฟังอัตโนมัติ' })).toHaveAttribute('aria-checked', 'true');
+    await expect(tuner.getByTestId('tuner-status')).toHaveText('ตรงแล้ว!', { timeout: 20_000 });
+    await expect(tuner.getByRole('button', { name: 'สาย 4 (D) ตรงแล้ว' })).toBeVisible();
+    await expect(tuner.getByTestId('tuner-heard')).toHaveText(/^ได้ยิน [\d.]+ Hz$/); // no cents, no target while listening on its own
+    // picking a string turns ฟังอัตโนมัติ off and measures against that string
+    await tuner.getByRole('button', { name: 'สาย 1 (e)' }).click();
+    await expect(tuner.getByRole('switch', { name: 'ฟังอัตโนมัติ' })).toHaveAttribute('aria-checked', 'false');
+    await expect(tuner.getByRole('button', { name: 'สาย 1 (e)' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(tuner.getByTestId('tuner-note')).toHaveText('E4');
+    await expect(tuner.getByTestId('tuner-heard')).toHaveText(/(^ได้ยิน [\d.]+ Hz · )?เป้าหมาย 330 Hz$/);
+    // the × on the + closes the panel
+    await fab.click({ force: true });
     await expect(tuner).toHaveCount(0);
   });
 });

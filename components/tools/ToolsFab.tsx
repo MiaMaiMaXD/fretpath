@@ -3,14 +3,11 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useMetronome, type BeatsPerBar } from '@/components/practice/PracticeSession';
-import { MAX_BPM, MIN_BPM } from '@/lib/audio/metronome';
+import { accentOf, MAX_BPM, MIN_BPM } from '@/lib/audio/metronome';
 import { createGoo, type Goo } from './goo';
-import { ToolPanel } from './ToolPanel';
+import { METRO_ICON, ToolPanel, TUNER_ICON } from './ToolPanel';
 import { TunerPanel } from './TunerPanel';
 import './tools.css';
-
-const METRO_ICON = '<path d="M8 21h8l-2.6-16h-2.8z"/><path d="M12 15l5-8"/>';
-const TUNER_ICON = '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/>';
 
 type Panel = 'metronome' | 'tuner' | null;
 
@@ -37,14 +34,16 @@ export function ToolsFab() {
     if (hidden || !root.current) return;
     const g = createGoo(
       root.current,
+      // design "Tools" (2026-12-28): ตั้งสายกีตาร์ straight above the +, เมโทรนอม to its left
       [
+        { label: 'ตั้งสายกีตาร์', icon: TUNER_ICON },
         { label: 'เมโทรนอม', icon: METRO_ICON },
-        { label: 'จูนเนอร์', icon: TUNER_ICON },
       ],
-      (i) => setPanel(i === 0 ? 'metronome' : 'tuner'),
+      (i) => setPanel(i === 0 ? 'tuner' : 'metronome'),
       (open) => {
         if (open) setPanel(null);
       },
+      () => setPanel(null),
     );
     goo.current = g;
     return () => {
@@ -52,6 +51,11 @@ export function ToolsFab() {
       goo.current = null;
     };
   }, [hidden]);
+
+  // while a panel is open the + is an × that closes it
+  useEffect(() => {
+    goo.current?.setActive(panel !== null);
+  }, [panel]);
 
   // the + turns into a BPM pill while the metronome runs with no panel open
   useEffect(() => {
@@ -82,75 +86,178 @@ export function ToolsFab() {
   );
 }
 
+/** What each speed suits, as in "ข้อควรรู้ของเมโทรนอม" (design "Tools", 2026-12-28). */
+const METERS: [BeatsPerBar, string][] = [
+  [2, '2/4'],
+  [3, '3/4'],
+  [4, '4/4'],
+  [6, '6/8'],
+];
+
 const TEMPO_NAMES: [number, string][] = [
-  [70, 'ช้า · เหมาะฝึกจับคอร์ดใหม่'],
-  [100, 'ปานกลาง · เหมาะฝึกเปลี่ยนคอร์ด'],
-  [130, 'เร็วขึ้น · เพลงจังหวะสนุก'],
-  [Infinity, 'เร็ว · ท้าทายความแม่น'],
+  [70, 'ช้า · เหมาะฝึกจับจังหวะ'],
+  [90, 'ปานกลาง · เหมาะฝึกเปลี่ยนคอร์ด'],
+  [110, 'ปานกลางค่อนข้างเร็ว · เหมาะฝึกดีดต่อเนื่อง'],
+  [Infinity, 'เร็ว · เหมาะฝึกความคล่องตัว'],
 ];
 const PRESETS = [60, 80, 100, 120];
 
 function MetronomePanel({ onClose }: { onClose: () => void }) {
   const { supported, bpm, setBpm, running, beat, beatsPerBar, setBeatsPerBar, start, stop } = useMetronome();
-  const taps = useRef<number[]>([]);
   const name = TEMPO_NAMES.find(([max]) => bpm < max)![1];
-
-  function tap() {
-    const now = performance.now();
-    const t = taps.current;
-    if (t.length && now - t[t.length - 1] > 2000) t.length = 0;
-    t.push(now);
-    if (t.length > 6) t.shift();
-    if (t.length >= 2) setBpm(60000 / ((t[t.length - 1] - t[0]) / (t.length - 1)));
-  }
+  // the yellow square is the beat being played; at rest it marks the first beat of the bar
+  const lit = running && beat >= 0 ? beat : 0;
 
   return (
-    <ToolPanel title="เมโทรนอม" icon={METRO_ICON} onClose={onClose} testId="tool-metronome">
+    <ToolPanel title="เมโทรนอม" icon={METRO_ICON} onClose={onClose} testId="tool-metronome" guide={{ title: 'ข้อควรรู้ของเมโทรนอม', cards: <MetronomeGuideCards /> }}>
       <div className="mt-bpm">
         <button type="button" className="mt-round" onClick={() => setBpm(bpm - 5)} disabled={bpm <= MIN_BPM} aria-label="ลด 5 BPM">
-          −
+          <Minus />
         </button>
         <p className="mt-num" aria-live="polite">
           <b data-testid="tool-bpm">{bpm}</b>
           <small>BPM</small>
         </p>
         <button type="button" className="mt-round" onClick={() => setBpm(bpm + 5)} disabled={bpm >= MAX_BPM} aria-label="เพิ่ม 5 BPM">
-          +
+          <Plus />
         </button>
       </div>
       <p className="mt-name">{name}</p>
-      <input type="range" className="mt-range" min={MIN_BPM} max={MAX_BPM} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} aria-label="ความเร็ว (BPM)" />
-      <div className="mt-beats" aria-hidden="true">
-        {Array.from({ length: beatsPerBar }, (_, i) => (
-          <i key={i} className={`${i === 0 ? 'first' : ''} ${running && beat === i ? 'hit' : ''}`} />
-        ))}
+      {/* balanced layout (2026-12-28): each control gets a small label row, the values sit on the right */}
+      {/* time signature (2026-12-28): 6/8 is six beats with the weight on 1 and 4 (lesson 21) */}
+      <div className="mt-label">
+        <span id="mt-meter">อัตราจังหวะ</span>
       </div>
-      <p className="tool-lbl" id="mt-sig">
-        จังหวะต่อห้อง
-      </p>
-      <div className="tool-seg" role="group" aria-labelledby="mt-sig">
-        {([2, 3, 4] as BeatsPerBar[]).map((n) => (
-          <button key={n} type="button" className={beatsPerBar === n ? 'on' : ''} aria-pressed={beatsPerBar === n} onClick={() => setBeatsPerBar(n)}>
-            {n}/4
+      <div className="mt-meters" role="radiogroup" aria-labelledby="mt-meter">
+        {METERS.map(([n, label]) => (
+          <button key={n} type="button" role="radio" aria-checked={beatsPerBar === n} className={beatsPerBar === n ? 'on' : ''} onClick={() => setBeatsPerBar(n)}>
+            {label}
           </button>
         ))}
       </div>
-      <p className="tool-lbl">ทางลัด</p>
-      <div className="mt-row">
-        <button type="button" className="tool-ghost" onClick={tap}>
-          แตะตามจังหวะ (Tap)
-        </button>
-        <button type="button" className="tool-ghost" onClick={() => setBpm(PRESETS[(PRESETS.indexOf(bpm) + 1) % PRESETS.length])}>
-          60 · 80 · 100 · 120
-        </button>
+      <div className={`mt-beats n${beatsPerBar}`} role="img" aria-label={`${beatsPerBar} จังหวะต่อห้อง${beatsPerBar === 6 ? ' เน้นจังหวะ 1 และ 4' : ''}`} data-testid="tool-beats">
+        {Array.from({ length: beatsPerBar }, (_, i) => (
+          <i key={i} className={`${i === lit ? 'on' : ''}${accentOf(i, beatsPerBar) > 0 ? ' acc' : ''}`} />
+        ))}
+      </div>
+      <div className="mt-label">
+        <span>ความเร็ว</span>
+        <span className="mt-ends" aria-hidden="true">
+          {MIN_BPM}–{MAX_BPM} BPM
+        </span>
+      </div>
+      <input
+        type="range"
+        className="mt-range"
+        min={MIN_BPM}
+        max={MAX_BPM}
+        value={bpm}
+        style={{ '--fill': `${((bpm - MIN_BPM) / (MAX_BPM - MIN_BPM)) * 100}%` } as React.CSSProperties}
+        onChange={(e) => setBpm(Number(e.target.value))}
+        aria-label="ความเร็ว (BPM)"
+      />
+      <div className="mt-presets" role="group" aria-label="ความเร็วแนะนำ">
+        {PRESETS.map((p) => (
+          <button key={p} type="button" className={bpm === p ? 'on' : ''} aria-pressed={bpm === p} onClick={() => setBpm(p)}>
+            {p}
+          </button>
+        ))}
       </div>
       {supported ? (
         <button type="button" className={`tool-go${running ? ' stop' : ''}`} onClick={running ? stop : start}>
-          {running ? 'หยุดเคาะ' : 'เริ่มเคาะ'}
+          {running ? 'หยุด' : 'เริ่มเคาะ'}
         </button>
       ) : (
         <p className="tool-note">เบราว์เซอร์นี้เล่นเสียงไม่ได้</p>
       )}
     </ToolPanel>
+  );
+}
+
+const Minus = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 12h12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>
+);
+const Plus = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 6v12M6 12h12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>
+);
+
+/** "ข้อควรรู้ของเมโทรนอม" (design "Tools", 2026-12-28). */
+function MetronomeGuideCards() {
+  return (
+    <>
+      <li>
+        <h3>ปรับความเร็ว (BPM)</h3>
+        <div className="tg-art tg-bpm" aria-hidden="true">
+          <span className="tg-round">−</span>
+          <span className="tg-bpm-n">
+            80<small>BPM</small>
+          </span>
+          <span className="tg-round">+</span>
+        </div>
+        <p>
+          กดปุ่ม + เพื่อเพิ่มความเร็ว (+5)
+          <br />
+          และปุ่ม − เพื่อลดความเร็ว (−5)
+          <br />
+          โดย BPM คือจำนวนจังหวะต่อนาที
+          <br />
+          ยิ่งตัวเลขสูง เมโทรนอมจะยิ่งตีจังหวะเร็วขึ้น
+        </p>
+      </li>
+      <li>
+        <h3>เลือกอัตราจังหวะ</h3>
+        <div className="tg-art tg-beats" aria-hidden="true">
+          <i className="on" />
+          <i />
+          <i />
+          <i />
+        </div>
+        <p>
+          เลือก 2/4, 3/4, 4/4 หรือ 6/8 ตามเพลง ไม่แน่ใจให้ใช้ 4/4
+          <br />
+          6/8 นับ 1 ถึง 6 เน้นที่จังหวะ 1 และ 4
+          <br />
+          ช่องสีเหลืองแสดงจังหวะที่กำลังเล่น
+          <br />
+          ช่องสีขาวแสดงจังหวะที่เหลือในห้อง
+        </p>
+      </li>
+      <li>
+        <h3>เลือกความเร็วแนะนำใน</h3>
+        <div className="tg-art tg-tempo" aria-hidden="true">
+          <span className="tg-slider" />
+          <span className="tg-pills">
+            {PRESETS.map((p) => (
+              <span key={p}>{p}</span>
+            ))}
+          </span>
+        </div>
+        <p>สามารถเลือกความเร็วที่เหมาะสมกับการฝึกได้</p>
+        <dl className="tg-list">
+          <dt>60</dt>
+          <dd>ช้า เหมาะสำหรับฝึกจับจังหวะ</dd>
+          <dt>80</dt>
+          <dd>ปานกลาง เหมาะสำหรับฝึกเปลี่ยนคอร์ด</dd>
+          <dt>100</dt>
+          <dd>ปานกลางค่อนข้างเร็ว เหมาะสำหรับฝึกดีดต่อเนื่อง</dd>
+          <dt>120</dt>
+          <dd>เร็ว เหมาะสำหรับฝึกความคล่องตัว</dd>
+        </dl>
+      </li>
+      <li>
+        <h3>เริ่มต้นใช้งาน</h3>
+        <p>
+          กดปุ่ม “เริ่มเคาะ”
+          <br />
+          เพื่อให้เมโทรนอมเริ่มส่งเสียงตามความเร็วและจำนวนจังหวะที่กำหนด
+          <br />
+          สามารถใช้เสียงจังหวะเป็นตัวช่วยในการฝึกดีดกีตาร์ให้ตรงจังหวะ
+        </p>
+      </li>
+    </>
   );
 }

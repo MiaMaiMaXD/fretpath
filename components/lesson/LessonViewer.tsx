@@ -108,22 +108,12 @@ export function LessonViewer({
                   เส้นทางการเรียน
                 </Link>
               </li>
-              {onQuiz ? (
-                <>
-                  <li className="grow">
-                    <button type="button" onClick={() => setI(0)}>
-                      บทที่ {no}: {title}
-                    </button>
-                  </li>
-                  <li aria-current="page">แบบทดสอบ</li>
-                </>
-              ) : (
-                <li className="grow" aria-current="page">
-                  <span>
-                    บทที่ {no}: {title}
-                  </span>
-                </li>
-              )}
+              {/* the lesson is the last step on every page, the quiz too ("› แบบทดสอบ" removed 2026-12-28) */}
+              <li className="grow" aria-current="page">
+                <span>
+                  บทที่ {no}: {title}
+                </span>
+              </li>
             </ol>
           </nav>
         ) : onExit ? (

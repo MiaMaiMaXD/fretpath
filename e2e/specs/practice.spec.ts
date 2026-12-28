@@ -91,7 +91,7 @@ test('TC-PRC-07 timer fills minutes with "จบรอบและบันท�
 
   await memberPage.getByRole('button', { name: 'เริ่มจับเวลา' }).click();
   await memberPage.clock.fastForward('05:20');
-  await memberPage.getByRole('button', { name: 'พักเวลา' }).click();
+  await memberPage.getByRole('button', { name: 'หยุดจับเวลา' }).click();
   await expect(memberPage.getByTestId('timer-display')).toHaveText('05:20');
   await memberPage.getByRole('button', { name: 'จบรอบและบันทึก' }).click();
   await expect(practice.minutesInput()).toHaveValue('5');
@@ -205,23 +205,16 @@ test('TC-PRC-13 leaving /practice pauses the timer and shows the time it was lef
   await memberPage.getByRole('button', { name: 'เริ่มจับเวลา' }).click();
   await memberPage.clock.fastForward('02:00');
   await expect(memberPage.getByTestId('timer-display')).toHaveText(/^02:0[0-2]$/);
-  const metro = memberPage.getByRole('region', { name: 'เมโทรนอม' });
-  await metro.getByRole('button', { name: 'เปิดเสียงเคาะ' }).click();
-  await expect(metro).toHaveClass(/is-running/);
 
-  // another page (through the site's own links): no floating timer, the time does not go on while the learner is
-  // away, and the metronome keeps clicking — the + button shows it as a BPM pill
+  // another page (through the site's own links): no floating timer, and the time does not go on while the learner is away
   await memberPage.getByRole('link', { name: 'FretPath ภาพรวมการเรียน' }).click();
   await expect(memberPage).toHaveURL(/\/dashboard$/);
   await expect(memberPage.getByRole('region', { name: 'ตัวจับเวลาระหว่างซ้อม' })).toHaveCount(0);
-  await expect(memberPage.getByTestId('tools-fab')).toContainText('80 BPM');
   await memberPage.clock.fastForward('05:00');
   await memberPage.locator('a[href="/practice"]:visible').first().click();
   await expect(memberPage).toHaveURL(/\/practice$/);
   await expect(memberPage.getByTestId('timer-display')).toHaveText(/^02:0[0-2]$/);
   await expect(memberPage.getByRole('button', { name: 'จับเวลาต่อ' })).toBeVisible();
-  await expect(metro).toHaveClass(/is-running/);
-  await metro.getByRole('button', { name: 'หยุดเสียงเคาะ' }).click();
 
   // a refresh while running pauses it too
   await memberPage.getByRole('button', { name: 'จับเวลาต่อ' }).click();
@@ -295,38 +288,6 @@ test('TC-PRC-15 save asks for confirmation; "ยกเลิก" keeps the form 
 
   await practice.save();
   await expect(practice.rows()).toHaveCount(1);
-});
-
-test('TC-PRC-16 metronome "i" opens the guide and closes back to the button @regression', async ({ memberPage }) => {
-  const practice = new PracticePage(memberPage);
-  await practice.goto();
-  const metro = memberPage.getByRole('region', { name: 'เมโทรนอม' });
-  const info = metro.getByRole('button', { name: 'วิธีใช้เมโทรนอม' });
-  // a yellow hint points at the i on every visit; it goes once the guide is opened (2026-12-25)
-  const hint = metro.getByRole('note');
-  await expect(hint).toHaveText('กดดูวิธีใช้เมโทรนอมตรงนี้');
-  await expect(info).toHaveAttribute('aria-describedby', 'metro-info-hint');
-
-  await info.click();
-  const dialog = memberPage.getByRole('dialog', { name: 'คู่มือการใช้เมโทรนอม' });
-  await expect(dialog).toContainText('เมโทรนอม (Metronome)');
-  for (const row of ['60 BPM – ช้า', '80 BPM – ปานกลาง', '100 BPM – ค่อนข้างเร็ว', '120 BPM – เร็ว']) {
-    await expect(dialog).toContainText(row);
-  }
-  await memberPage.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-  await expect(info).toBeFocused();
-
-  await info.click();
-  await dialog.getByRole('button', { name: 'ปิด' }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(metro.getByRole('button', { name: '100 BPM ค่อนข้างเร็ว' })).toBeVisible();
-  await expect(hint).toHaveCount(0);
-  // its ✕ closes it without opening the guide
-  await memberPage.reload();
-  await metro.getByRole('button', { name: 'ปิดคำแนะนำ' }).click({ force: true }); // the hint bobs up and down, so it never stands still
-  await expect(hint).toHaveCount(0);
-  await expect(memberPage.getByRole('dialog')).toHaveCount(0);
 });
 
 test('TC-PRC-17 minutes takes digits only; required fields are marked @regression', async ({ memberPage }) => {

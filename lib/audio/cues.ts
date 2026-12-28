@@ -59,3 +59,18 @@ export function playChordCue(ctx: AudioContext, volume = 0.6): void {
     // no sound is fine: the screen already shows the pass
   }
 }
+
+/** How long the tuner ignores the microphone after the bell, so the bell is not read as a string. */
+export const TUNED_MUTE_MS = 900;
+
+/** Tuner: a string just came in tune (design "A — ติ๊ง! ระฆังเล็ก", picked 2026-12-28): one small, clear bell. */
+export function playTunedCue(ctx: AudioContext, volume = 0.6): void {
+  try {
+    const out = output(ctx, volume);
+    tone(ctx, out, 1318.5, 0, 0.9, 0.25);
+    tone(ctx, out, 2637, 0, 0.4, 0.06);
+    tone(ctx, out, 3951, 0, 0.15, 0.03);
+  } catch {
+    // no sound is fine: the screen already shows the tick
+  }
+}

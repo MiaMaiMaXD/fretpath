@@ -1,15 +1,15 @@
-import { FRET_COUNT, INLAYS, type FretSlot, type PathUnit } from '@/lib/path-frets';
+import { FRET_COUNT, type FretSlot, type PathUnit } from '@/lib/path-frets';
 import { NeckScroll } from './NeckScroll';
 import { STATE_LABEL } from './LessonRow';
 
 /**
  * The course as a guitar neck: lesson N sits on fret N (fret 1 is the first one after the nut), so the
- * numbers and inlay dots match a real guitar. Each fret jumps to its lesson in the list below.
+ * numbers match a real guitar (the inlay dots were taken out 2026-12-28). Each fret jumps to its lesson in the list below.
  */
 export function FretNeck({ slots, units, currentId }: { slots: FretSlot[]; units: PathUnit[]; currentId: string | null }) {
   const frets = Math.max(FRET_COUNT, slots.length);
   // first column: the headstock end, closed by the nut; then one column per fret
-  const cols = { gridTemplateColumns: `28px repeat(${frets}, minmax(44px, 1fr))` };
+  const cols = { gridTemplateColumns: `48px repeat(${frets}, minmax(44px, 1fr))` };
   const current = slots.findIndex((s) => s.lesson?.id === currentId);
   return (
     <nav className="neck-wrap" aria-label="คอกีตาร์ กดเลขบทเพื่อไปที่บทเรียน">
@@ -27,12 +27,6 @@ export function FretNeck({ slots, units, currentId }: { slots: FretSlot[]; units
                   {fret}
                 </span>
                 <span className="stone" aria-hidden="true" />
-                {INLAYS.has(fret) ? (
-                  <span className="inlay" aria-hidden="true">
-                    <i />
-                    {fret === 12 ? <i /> : null}
-                  </span>
-                ) : null}
               </>
             );
             const cls = `fret ${kind}`;

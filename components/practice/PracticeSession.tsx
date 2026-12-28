@@ -5,7 +5,8 @@ import { useAudioSupported } from '@/components/StringPlayer';
 import { BEATS_PER_BAR, beatIntervalMs, clampBpm, scheduleClicks } from '@/lib/audio/metronome';
 
 /** Beats in a bar the metronome can count: 2/4, 3/4 or 4/4. */
-export type BeatsPerBar = 2 | 3 | 4;
+/** beats in a bar: 2/4, 3/4, 4/4, or 6/8 (six beats, weight on 1 and 4) */
+export type BeatsPerBar = 2 | 3 | 4 | 6;
 import { getAudioContext } from '@/lib/audio/strings';
 
 /* ------------------------------------------------------------------ timer store

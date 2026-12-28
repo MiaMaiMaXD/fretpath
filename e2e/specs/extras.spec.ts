@@ -56,27 +56,37 @@ test('TC-AUTH-16 avatar rejects wrong file type @regression', async ({ memberPag
   }
 });
 
-test('TC-PRC-09 metronome starts and stops without errors @regression', async ({ memberPage }) => {
+test('TC-PRC-09 metronome (on the + button) starts and stops without errors @regression', async ({ memberPage }) => {
   const errors: string[] = [];
   memberPage.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
   memberPage.on('pageerror', (e) => errors.push(e.message));
 
+  // the practice page has no metronome of its own any more (2026-12-28): it is on the + button
   await memberPage.goto('/practice');
-  const bpm = memberPage.getByRole('spinbutton', { name: 'จังหวะ (BPM)' });
-  await bpm.fill('300');
-  await bpm.blur();
-  await expect(bpm).toHaveValue('208');
-  await bpm.fill('90');
-  await expect(memberPage.getByRole('slider', { name: 'จังหวะ (BPM)' })).toHaveValue('90');
+  await expect(memberPage.getByRole('region', { name: 'เมโทรนอม' })).toHaveCount(0);
+  const fab = memberPage.getByTestId('tools-fab');
+  const bubble = memberPage.getByRole('button', { name: 'เมโทรนอม', exact: true });
+  await expect(async () => {
+    if ((await fab.getAttribute('aria-expanded')) !== 'true') await fab.click({ force: true });
+    await expect(bubble).toHaveCSS('opacity', '1', { timeout: 1500 });
+  }).toPass({ timeout: 10_000 });
+  await memberPage.waitForTimeout(300);
+  await bubble.click({ force: true });
+  const metro = memberPage.getByTestId('tool-metronome');
+  const range = metro.getByRole('slider', { name: 'ความเร็ว (BPM)' });
+  await range.fill('208');
+  await expect(metro.getByTestId('tool-bpm')).toHaveText('208');
+  await expect(metro.getByRole('button', { name: 'เพิ่ม 5 BPM' })).toBeDisabled();
+  await range.fill('90');
+  await expect(metro.getByTestId('tool-bpm')).toHaveText('90');
 
-  await memberPage.getByRole('button', { name: 'เปิดเสียงเคาะ' }).click();
-  await expect(memberPage.getByRole('button', { name: 'หยุดเสียงเคาะ' })).toBeVisible();
-  await expect(memberPage.getByRole('button', { name: 'เปิดเสียงเคาะ' })).toHaveCount(0);
+  await metro.getByRole('button', { name: 'เริ่มเคาะ' }).click();
+  await expect(metro.getByRole('button', { name: 'หยุด', exact: true })).toBeVisible();
   await memberPage.waitForTimeout(1500);
-  await memberPage.getByRole('button', { name: 'หยุดเสียงเคาะ' }).click();
-  await expect(memberPage.getByRole('button', { name: 'เปิดเสียงเคาะ' })).toBeVisible();
+  await metro.getByRole('button', { name: 'หยุด', exact: true }).click();
+  await expect(metro.getByRole('button', { name: 'เริ่มเคาะ' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
