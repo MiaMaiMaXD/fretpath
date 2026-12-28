@@ -37,7 +37,7 @@
 .lv-pages-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* chord lab */
-.lv-lab { background: #24324d; color: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(2, 6, 23, .25); }
+.lv-lab { background: #243050; color: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(2, 6, 23, .25); }
 .lv-lab-head { display: flex; justify-content: space-between; gap: 10px; }
 .lv-lab h2 { margin: 0; font-size: .9rem; font-weight: 700; color: #f5a524; white-space: nowrap; } /* one line (2026-12-20) */
 .lv-lab-head p { margin: 2px 0 0; font-size: .7rem; color: #94a3b8; white-space: nowrap; }
@@ -46,10 +46,10 @@
 .lv-play:disabled { opacity: .5; cursor: not-allowed; }
 .lv-play svg { width: 20px; height: 20px; }
 .lv-lab-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.lv-lab-chips button { min-width: 36px; padding: 4px 10px; border-radius: 6px; border: 0; background: #34456a; color: #e2e8f0; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
-.lv-lab-chips button.on { background: #f5a524; color: #1a1205; }
+.lv-lab-chips button { min-width: 36px; padding: 4px 10px; border-radius: 6px; border: 0; background: #2e3f62; color: #fff; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.lv-lab-chips button.on { background: #f59e0b; color: #1a1205; } /* colours from the "Chord" image (2026-12-28) */
 .lv-lab-card { background: #2e3f62; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #e2e8f0; }
-.lv-lab-name { margin: 0; font-weight: 700; font-size: .9rem; }
+.lv-lab-name { margin: 0; font-weight: 700; font-size: .9rem; color: #fff; }
 .lv-lab-card svg circle[fill='currentColor'] { fill: #f5a524; }
 .lv-lab-card svg .chord-num { fill: #1a1205; }
 
@@ -183,7 +183,7 @@
 .lv-title.sm { font-size: 1.15rem; }
 .lv-page-title { margin: 0 0 16px; font-size: 1.1rem; font-weight: 600; color: #64748b; }
 .lv-video { background: #1e293b; border-radius: 12px; padding: 14px; }
-.lv-lab-guide { margin: 0; font-size: .75rem; color: #f5a524; text-align: center; line-height: 1.5; }
+.lv-lab-guide { margin: 0; font-size: .75rem; color: #f59e0b; text-align: center; line-height: 1.5; }
 .lv-quiz-intro .lv-kicker { margin-top: 4px; }
 .lv-quiz-intro .lv-summary { margin-top: 6px; font-size: .9rem; }
 .lv-quiz-intro .lv-attempts { margin-top: 14px; color: #d97706; font-weight: 600; }
@@ -250,15 +250,21 @@
 .pc-guide-close svg { width: 30px; height: 30px; stroke-width: 2.6; }
 .pc-guide-close:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .pc-guide-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.pc-guide-cards > li { display: flex; flex-direction: column; gap: 18px; min-height: 430px; padding: 24px 18px; border-radius: 14px; background: #2a3a5a; color: #fff; box-shadow: 0 8px 18px rgba(2, 6, 23, .3); }
+.pc-guide-cards > li { display: flex; flex-direction: column; gap: 16px; min-height: 430px; padding: 24px 20px; border-radius: 14px; background: #2a3a5a; color: #fff; box-shadow: 0 8px 18px rgba(2, 6, 23, .3); }
 .pc-guide-cards > li:nth-child(even) { background: #1f2a3d; }
 .pc-guide-cards h3 { margin: 0; font-size: 1.4rem; font-weight: 600; }
-.pc-guide-cards p { margin: 0; font-size: .95rem; font-weight: 400; line-height: 1.65; color: #f1f5f9; }
-.pc-guide-cards p + p { margin-top: 6px; }
-.pc-guide-legend { list-style: none; margin: -14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: .95rem; line-height: 1.65; color: #f1f5f9; }
-.pc-guide-legend li { display: flex; align-items: center; gap: 8px; }
+.pc-guide-cards p { margin: 0; font-size: .95rem; font-weight: 400; line-height: 1.7; color: #f1f5f9; text-wrap: pretty; }
+
+.pc-guide-legend { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: .95rem; line-height: 1.65; color: #f1f5f9; }
+.pc-guide-legend li { display: flex; align-items: flex-start; gap: 10px; }
+.pc-guide-legend li > svg { margin-top: 4px; }
+.pc-guide-legend b { font-weight: 600; }
+.pc-c-green { color: #34d399; }
+.pc-c-amber { color: #fbbf24; }
+.pc-c-grey { color: #cbd5e1; }
 .pc-guide-legend svg { flex: none; }
 .pc-guide-hl { color: #fbbf24; font-weight: 600; }
+.pc-nowrap { white-space: nowrap; }
 .pc-guide-art { display: block; width: 100%; height: 150px; }
 .pc-guide-img { object-fit: contain; }
 .pc-guide-chord { display: grid; place-items: center; }

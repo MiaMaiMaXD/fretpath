@@ -168,7 +168,6 @@ export function TunerPanel({
   const far = Boolean(reading) && !choosing && Math.abs(reading!.cents) > FAR;
   const heard = reading ? midiName(Math.round(hzToMidi(reading.hz))) : "";
   const target = STRINGS[choosing ? picked! : (reading?.index ?? 1)];
-  const c = reading && !far ? Math.max(-50, Math.min(50, reading.cents)) : 0;
   // the first tuner's read-outs (2026-12-24), in the new look: what is heard, and what to do
   // the words follow the reference tuner (Play a note / Tune higher / Tune lower / Hold the note / You're in tune!), in Thai
   const status = !reading
@@ -244,7 +243,7 @@ export function TunerPanel({
       >
         {status.text}
       </p>
-      <Gauge cents={c} />
+      <Meter cents={reading && !far ? reading.cents : null} />
       <p className="tn-heard" data-testid="tuner-heard">
         {/* only what was heard; the target too once a string is picked by hand (2026-12-28) */}
         {[
@@ -280,6 +279,53 @@ export function TunerPanel({
         </p>
       ) : null}
     </ToolPanel>
+  );
+}
+
+/**
+ * The cents meter (design "Tunner Card", 2026-12-28): 11 white bars, tallest in the middle, one bar = 10 cents, and a
+ * line that moves with the pitch. Green when in tune, yellow within 3 bars of the middle, red further out.
+ */
+const METER_H = [20, 30, 40, 58, 80, 120, 80, 58, 40, 30, 20];
+function Meter({ cents }: { cents: number | null }) {
+  // in tune, the line sits right on the middle bar (2026-12-28): green is only ever seen there
+  const c = cents === null || Math.abs(cents) <= IN_TUNE ? 0 : Math.max(-50, Math.min(50, cents));
+  const colour =
+    cents === null
+      ? ""
+      : Math.abs(cents) <= IN_TUNE
+        ? "#10b981"
+        : Math.abs(cents) <= 30
+          ? "#f59e0b"
+          : "#ef4444";
+  return (
+    <svg className="tn-meter" viewBox="0 0 360 130" aria-hidden="true">
+      {METER_H.map((h, i) => (
+        <line
+          key={i}
+          x1={30 + i * 30}
+          x2={30 + i * 30}
+          y1={126 - h}
+          y2={126}
+          stroke="#fff"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+      ))}
+      {cents === null ? null : (
+        <line
+          className="tn-meter-mark"
+          x1="0"
+          x2="0"
+          y1="6"
+          y2="126"
+          stroke={colour}
+          strokeWidth="5"
+          strokeLinecap="round"
+          style={{ transform: `translateX(${185 + c * 3}px)` }}
+        />
+      )}
+    </svg>
   );
 }
 

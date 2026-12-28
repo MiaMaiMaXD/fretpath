@@ -269,10 +269,11 @@ export function LessonEditor(props: Props) {
         )}
         questions={questions.map((q) =>
           q.kind === 'choice'
-            ? { key: q.key, kind: 'choice', prompt: q.prompt, choices: q.choices }
+            ? { key: q.key, kind: 'choice', prompt: q.prompt, choices: q.choices, correct: q.correct }
             : { key: q.key, kind: 'practical', prompt: q.prompt, chords: q.chords },
         )}
         onExit={() => setPreview(false)}
+        maxAttempts={quiz.maxAttempts.trim() ? Number(quiz.maxAttempts) || null : null}
       />
     );
   }
