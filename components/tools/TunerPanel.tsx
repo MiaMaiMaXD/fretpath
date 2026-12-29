@@ -287,9 +287,18 @@ export function TunerPanel({
  * line that moves with the pitch. Green when in tune, yellow within 3 bars of the middle, red further out.
  */
 const METER_H = [20, 30, 40, 58, 80, 120, 80, 58, 40, 30, 20];
-function Meter({ cents }: { cents: number | null }) {
+function Meter({
+  cents,
+  small = false,
+}: {
+  cents: number | null;
+  small?: boolean;
+}) {
   // in tune, the line sits right on the middle bar (2026-12-28): green is only ever seen there
-  const c = cents === null || Math.abs(cents) <= IN_TUNE ? 0 : Math.max(-50, Math.min(50, cents));
+  const c =
+    cents === null || Math.abs(cents) <= IN_TUNE
+      ? 0
+      : Math.max(-50, Math.min(50, cents));
   const colour =
     cents === null
       ? ""
@@ -299,7 +308,11 @@ function Meter({ cents }: { cents: number | null }) {
           ? "#f59e0b"
           : "#ef4444";
   return (
-    <svg className="tn-meter" viewBox="0 0 360 130" aria-hidden="true">
+    <svg
+      className={small ? "tg-meter" : "tn-meter"}
+      viewBox="0 0 360 130"
+      aria-hidden="true"
+    >
       {METER_H.map((h, i) => (
         <line
           key={i}
@@ -329,93 +342,23 @@ function Meter({ cents }: { cents: number | null }) {
   );
 }
 
-/** The cents dial: white arc and ticks, a green "in tune" zone at the top, a yellow needle (design "Tools", 2026-12-28). */
-function Gauge({
-  cents: c,
-  small = false,
-}: {
-  cents: number;
-  small?: boolean;
-}) {
-  return (
-    <svg
-      className={small ? "tg-gauge" : "tn-gauge"}
-      viewBox="0 0 300 170"
-      aria-hidden="true"
-    >
-      <path
-        d="M42 160 A108 108 0 0 1 258 160"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-      <path
-        d="M136 52.9 A108 108 0 0 1 164 52.9"
-        fill="none"
-        stroke="#10b981"
-        strokeWidth="9"
-      />
-      {Array.from({ length: 11 }, (_, i) => {
-        const a = ((-90 + i * 18) * Math.PI) / 180;
-        const r1 = i % 5 ? 86 : 78;
-        return (
-          <line
-            key={i}
-            x1={150 + Math.sin(a) * r1}
-            y1={160 - Math.cos(a) * r1}
-            x2={150 + Math.sin(a) * 94}
-            y2={160 - Math.cos(a) * 94}
-            stroke="#fff"
-            strokeWidth={i % 5 ? 3 : 4}
-            strokeLinecap="round"
-          />
-        );
-      })}
-      <g fill="#fff" fontSize="14" fontWeight="700" textAnchor="middle">
-        <text x="18" y="164">
-          -50
-        </text>
-        <text x="150" y="34">
-          0
-        </text>
-        <text x="284" y="164">
-          +50
-        </text>
-      </g>
-      <g className="tn-needle" style={{ transform: `rotate(${c * 1.8}deg)` }}>
-        <line
-          x1="150"
-          y1="160"
-          x2="150"
-          y2="66"
-          stroke="#fbbf24"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-        <circle cx="150" cy="160" r="13" fill="#fbbf24" />
-      </g>
-    </svg>
-  );
-}
-
 /** "ข้อควรรู้ของจูนเนอร์" (design "Tools", 2026-12-28). */
 function TunerGuideCards() {
+  // guide layout from the design "Property 1=Variant2" (2026-12-29); wording matches how the tuner works now
   return (
     <>
       <li>
         <h3>ฟังเสียงอัตโนมัติ</h3>
         <div className="tg-art" aria-hidden="true">
-          <span className="tg-auto">ฟังอัตโนมัติ</span>
+          <span className="tg-auto">
+            ฟังอัตโนมัติ
+            <i className="tg-switch" />
+          </span>
         </div>
         <p>
-          กดปุ่ม “ฟังอัตโนมัติ”
-          <br />
-          เพื่อให้ระบบตรวจจับเสียงกีตาร์และระบุสายที่กำลังเล่นโดยอัตโนมัติ
-          <br />
-          ควรดีดสายทีละเส้นและปล่อยให้เสียงดังชัดเจน
-          <br />
-          ถ้าเลือกสาย “ฟังอัตโนมัติ” จะหยุดทำงาน
+          เปิดสวิตช์ <b className="tg-hl">“ฟังอัตโนมัติ”</b>{" "}
+          ให้ระบบฟังเสียงกีตาร์และบอกว่ากำลังดีดสายไหนให้เอง
+          ดีดสายเปล่าทีละเส้นและปล่อยให้เสียงดังชัดเจน ถ้ากดเลือกสายเอง สวิตช์จะปิดให้อัตโนมัติ
         </p>
       </li>
       <li>
@@ -429,31 +372,36 @@ function TunerGuideCards() {
           ))}
         </div>
         <p>
-          สามารถเลือกสายที่ต้องการตั้งเสียงได้ด้วยตนเอง โดยเรียงจากสาย 6 ถึงสาย 1 ได้แก่ E A
-          D G B e เมื่อเลือกแล้ว ระบบจะแสดงเสียงเป้าหมายของสายนั้นเพื่อใช้ในการตั้งสาย
+          กดเลือกสายที่ต้องการตั้งเสียงได้เอง เรียงจากสาย 6 ถึงสาย 1 ได้แก่{" "}
+          <b className="tg-hl tg-names">E A D G B e</b> <span className="tg-nowrap">สายที่เลือก</span>จะมีกรอบ<span className="tg-nowrap">สีส้ม</span>
+          และระบบจะบอกเสียงเป้าหมายของสายนั้นเป็น Hz
         </p>
       </li>
       <li>
         <h3>วิธีอ่านค่ามาตรวัดเสียง</h3>
         <div className="tg-art" aria-hidden="true">
-          <Gauge cents={0} small />
+          <Meter cents={0} small />
         </div>
-        <p>สังเกตตำแหน่งเข็มบนมาตรวัดเพื่อดูความเพี้ยนของเสียง</p>
+        <p>ดูตำแหน่งเส้นสีบนกราฟแท่ง เพื่อรู้ว่าเสียงเพี้ยนไปทางไหน</p>
         <dl className="tg-list">
-          <dt>0</dt>
+          <dt>กลาง</dt>
           <dd>เสียงตรงตามระดับที่กำหนด</dd>
-          <dt>-50</dt>
-          <dd>ค่าติดลบ เสียงต่ำเกินไป ควรปรับให้ตึงขึ้น</dd>
-          <dt>+50</dt>
-          <dd>ค่าบวก เสียงสูงเกินไป ควรปรับให้หย่อนลง</dd>
+          <dt>ซ้าย</dt>
+          <dd>เสียงต่ำเกินไป ควรขันลูกบิดให้ตึงขึ้น</dd>
+          <dt>ขวา</dt>
+          <dd>เสียงสูงเกินไป ควรคลายลูกบิดให้หย่อนลง</dd>
         </dl>
-        <p>ปรับจนเข็มอยู่ตรงกลางบริเวณสีเขียว แสดงว่าตั้งสายได้ตรงตามเป้าหมายแล้ว</p>
+        <p>
+          ปรับจนเส้นเป็น<b className="tg-c-green">สีเขียว</b>อยู่ตรงกลางและขึ้น “ตรงแล้ว!”
+          แสดงว่าตั้งสายได้ตรงตามเป้าหมายแล้ว
+        </p>
       </li>
       <li>
         <h3>ข้อควรระวังในการตั้งสาย</h3>
         <ul className="tg-bullets">
           <li>ดีดสายทีละเส้น ไม่ควรดีดหลายสายพร้อมกัน</li>
           <li>หมุนลูกบิดปรับสายทีละน้อย เพื่อป้องกันสายตึงหรือหย่อนมากเกินไป</li>
+          <li>ตั้งสายในที่เงียบ เสียงรอบข้างอาจทำให้ระบบฟังผิด</li>
         </ul>
       </li>
     </>

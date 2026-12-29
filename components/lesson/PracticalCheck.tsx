@@ -294,6 +294,8 @@ export function PracticalCheck({
       </div>
 
       <section className="pc-box pc-check" aria-label="ตรวจทีละสาย">
+        {/* green dot while the microphone listens (same as the tuner, 2026-12-29); gone after หยุด */}
+        {running ? <span className="pc-live" role="img" aria-label="กำลังฟังจากไมโครโฟน" data-testid="pc-live" /> : null}
         <div className="pc-neck">
           <span className="pc-board" aria-hidden="true" />
           <ol className="pc-strings" aria-label={`สายของคอร์ด ${target}`}>
