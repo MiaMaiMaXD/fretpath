@@ -187,6 +187,7 @@ const Plus = () => (
 
 /** "ข้อควรรู้ของเมโทรนอม" (design "Tools", 2026-12-28). */
 function MetronomeGuideCards() {
+  // guide layout from the design "Property 1=Variant3" (2026-12-29); pictures and wording match the metronome as it works now
   return (
     <>
       <li>
@@ -199,51 +200,74 @@ function MetronomeGuideCards() {
           <span className="tg-round">+</span>
         </div>
         <p>
-          กดปุ่ม + เพื่อเพิ่มความเร็ว (+5)
+          กดปุ่ม <b className="tg-hl">+</b> เพื่อเพิ่มความเร็วทีละ 5 และ
           <br />
-          และปุ่ม − เพื่อลดความเร็ว (−5)
+          กดปุ่ม <b className="tg-hl">−</b> เพื่อลดทีละ 5 BPM
           <br />
-          โดย BPM คือจำนวนจังหวะต่อนาที
+          คือจำนวนจังหวะต่อนาที ยิ่งตัวเลขสูง
           <br />
-          ยิ่งตัวเลขสูง เมโทรนอมจะยิ่งตีจังหวะเร็วขึ้น
+          เมโทรนอมจะยิ่งเคาะเร็วขึ้น
         </p>
       </li>
       <li>
         <h3>เลือกอัตราจังหวะ</h3>
-        <div className="tg-art tg-beats" aria-hidden="true">
-          <i className="on" />
-          <i />
-          <i />
-          <i />
+        <div className="tg-art tg-meter-art" aria-hidden="true">
+          <span className="tg-art-label">อัตราจังหวะ</span>
+          <span className="tg-meters">
+            {METERS.map(([n, label]) => (
+              <span key={n} className={n === 4 ? 'on' : ''}>
+                {label}
+              </span>
+            ))}
+          </span>
+          <span className="tg-beats">
+            <i className="on acc" />
+            <i />
+            <i />
+            <i />
+          </span>
         </div>
         <p>
-          เลือก 2/4, 3/4, 4/4 หรือ 6/8 ตามเพลง ไม่แน่ใจให้ใช้ 4/4
+          เลือก <b className="tg-hl">2/4, 3/4, 4/4</b> <b>หรือ</b> <b className="tg-hl">6/8</b> ตามเพลง
           <br />
-          6/8 นับ 1 ถึง 6 เน้นที่จังหวะ 1 และ 4
+          ไม่แน่ใจให้ใช้ 4/4 ช่องสีเหลืองคือจังหวะที่
           <br />
-          ช่องสีเหลืองแสดงจังหวะที่กำลังเล่น
+          กำลังเคาะ จุดสีส้มใต้ช่องคือจังหวะเน้น
           <br />
-          ช่องสีขาวแสดงจังหวะที่เหลือในห้อง
+          (6/8 เน้นจังหวะ 1 และ 4)
         </p>
       </li>
       <li>
-        <h3>เลือกความเร็วแนะนำใน</h3>
+        <h3>เลือกความเร็วแนะนำ</h3>
         <div className="tg-art tg-tempo" aria-hidden="true">
+          <span className="tg-art-label">
+            ความเร็ว<small>40–208 BPM</small>
+          </span>
           <span className="tg-slider" />
           <span className="tg-pills">
             {PRESETS.map((p) => (
-              <span key={p}>{p}</span>
+              <span key={p} className={p === 80 ? 'on' : ''}>
+                {p}
+              </span>
             ))}
           </span>
         </div>
-        <p>สามารถเลือกความเร็วที่เหมาะสมกับการฝึกได้</p>
-        <dl className="tg-list">
+        <p className="tg-sm">
+          เลื่อนแถบหรือกดความเร็วที่เหมาะกับการฝึกได้
+          <br />
+          ปุ่มที่ตรงกับความเร็วตอนนี้จะเป็นสีส้ม
+        </p>
+        <dl className="tg-list tg-sm">
           <dt>60</dt>
           <dd>ช้า เหมาะสำหรับฝึกจับจังหวะ</dd>
           <dt>80</dt>
           <dd>ปานกลาง เหมาะสำหรับฝึกเปลี่ยนคอร์ด</dd>
           <dt>100</dt>
-          <dd>ปานกลางค่อนข้างเร็ว เหมาะสำหรับฝึกดีดต่อเนื่อง</dd>
+          <dd>
+            ปานกลางค่อนข้างเร็ว
+            <br />
+            เหมาะสำหรับฝึกดีดต่อเนื่อง
+          </dd>
           <dt>120</dt>
           <dd>เร็ว เหมาะสำหรับฝึกความคล่องตัว</dd>
         </dl>
@@ -251,12 +275,24 @@ function MetronomeGuideCards() {
       <li>
         <h3>เริ่มต้นใช้งาน</h3>
         <p>
-          กดปุ่ม “เริ่มเคาะ”
+          กดปุ่ม <b className="tg-hl">“เริ่มเคาะ”</b>เพื่อให้เมโทรนอมเริ่ม
           <br />
-          เพื่อให้เมโทรนอมเริ่มส่งเสียงตามความเร็วและจำนวนจังหวะที่กำหนด
+          ส่งเสียงตามความเร็ว และอัตราจังหวะ
           <br />
-          สามารถใช้เสียงจังหวะเป็นตัวช่วยในการฝึกดีดกีตาร์ให้ตรงจังหวะ
+          ที่เลือก แล้วใช้เสียงเคาะเป็นตัวช่วยฝึกดีด
+          <br />
+          ให้ตรงจังหวะ
         </p>
+        <ul className="tg-bullets tg-tight">
+          <li>
+            กด <b className="tg-stop">“หยุด”</b> เมื่อต้องการให้เงียบ
+          </li>
+          <li>
+            เปลี่ยนหน้าแล้วเมโทรนอมยังเคาะต่อ
+            <br />
+            ดูความเร็วได้ที่ป้ายข้าง<span className="tg-nowrap">ปุ่ม +</span>
+          </li>
+        </ul>
       </li>
     </>
   );

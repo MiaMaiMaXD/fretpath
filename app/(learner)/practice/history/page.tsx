@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { PracticeList } from '@/components/PracticeList';
 import { bangkokToday } from '@/lib/bangkok';
 import { getPath } from '@/lib/data/path';
@@ -16,7 +17,17 @@ export default async function PracticeHistoryPage() {
   const lessonNo = path ? lessonNumbers(layoutPath(path.course.slug, all)) : {};
   return (
     <div className="fp-hist">
-      <h1>ประวัติการฝึกซ้อม</h1>
+      {/* breadcrumb back to the practice page (2026-12-29), styled like the lesson breadcrumb */}
+      <nav className="hist-crumb" aria-label="ตำแหน่งในเว็บ">
+        <ol>
+          <li>
+            <Link href="/practice">บันทึกการฝึก</Link>
+          </li>
+          <li aria-current="page">ประวัติการฝึกซ้อม</li>
+        </ol>
+      </nav>
+      {/* the big heading was taken off the screen (2026-12-29): the breadcrumb names the page; kept for screen readers */}
+      <h1 className="sr-only">ประวัติการฝึกซ้อม</h1>
       <PracticeList logs={logs} today={today} lessons={lessons} lessonNo={lessonNo} totals={totals} />
     </div>
   );

@@ -89,11 +89,12 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
         <ol className="pc-guide-cards">
           <li>
             <h3>กด “อนุญาต” ให้ใช้ไมค์</h3>
-            <svg className="pc-guide-art" viewBox="0 0 160 120" aria-hidden="true">
-              <path d="M36 32v22M52 38v10M108 38v10M124 32v22" stroke="#10b981" strokeWidth="6" strokeLinecap="round" />
-              <rect x="64" y="10" width="32" height="60" rx="16" fill="none" stroke="#fff" strokeWidth="6" />
-              <path d="M50 56a30 30 0 0 0 60 0" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
-              <path d="M80 88v18M62 108h36" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+            {/* the team's "mic-speaking" icon (2026-12-28), redrawn as a vector on its 120-px grid so it stays sharp */}
+            <svg className="pc-guide-art" viewBox="0 0 120 120" aria-hidden="true">
+              <path d="M5 10v20M25 15v9M95 15v9M115 10v20" stroke="#10b981" strokeWidth="8" strokeLinecap="round" />
+              <rect x="45" y="10" width="30" height="60" rx="15" fill="none" stroke="#fff" strokeWidth="8" />
+              <path d="M25 51v15a24 24 0 0 0 24 24h22a24 24 0 0 0 24-24V51" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+              <path d="M60 90v19M45 110h30" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
             </svg>
             <p>
               เบราว์เซอร์จะถามสิทธิ์ใช้ไมโครโฟนที่ด้านบนของหน้าจอ ให้กด <b className="pc-guide-hl">“อนุญาต”</b>{' '}
@@ -129,7 +130,7 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
               <path d="M60 87h192" stroke="#fbbf24" strokeOpacity=".3" strokeWidth="12" />
               <path d="M60 87h192" stroke="#fbbf24" strokeWidth="3.6" />
               <path d="M60 111h192M60 135h192" stroke="#fff" strokeWidth="3" />
-              <path d="M273 9l12 12M285 9l-12 12" stroke="#94a3b8" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M273 9l12 12M285 9l-12 12" stroke="#000" strokeWidth="2.4" strokeLinecap="round" />
               <path d="M273 39l4.5 4.5 8.5-8.5M273 63l4.5 4.5 8.5-8.5" fill="none" stroke="#10b981" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M273 80l13 7-13 7z" fill="#fbbf24" />
               <path d="M276 105v12M282 105v12M276 129v12M282 129v12" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
@@ -149,7 +150,7 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
                 <span><b>สีขาว</b> สายที่ยังไม่ได้ดีด</span>
               </li>
               <li>
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#94a3b8" strokeWidth="2.4" strokeLinecap="round" /></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#000" strokeWidth="2.4" strokeLinecap="round" /></svg>
                 <span><b className="pc-c-grey">กากบาท</b> สายที่ไม่ต้องดีด</span>
               </li>
             </ul>

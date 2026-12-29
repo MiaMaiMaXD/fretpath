@@ -59,6 +59,7 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     });
     await page.getByTestId('pc-start').click();
     await expect(mark).toHaveCount(0); // any click clears the red mark
+    await expect(page.getByTestId('pc-live')).toBeVisible(); // green dot while listening
     await expect(page.getByTestId('pc-string-6')).toHaveAttribute('data-state', 'muted');
     // D#4 on string 2 is caught and named
     await expect(page.getByTestId('pc-string-2')).toHaveAttribute('data-state', 'bad', { timeout: 20_000 });
@@ -72,6 +73,7 @@ test('TC-QZ-30 practical question: wrong string is named, chord passes, then the
     await expect(page.getByRole('button', { name: 'ผ่าน', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('pc-count')).toHaveText('คะแนน: 1/1');
     await expect(mark).toHaveCount(0);
+    await expect(page.getByTestId('pc-live')).toHaveCount(0); // the microphone is released, the dot goes
     await expect(page.getByTestId('quiz-points')).toHaveText('คะแนน: 0/1');
 
     await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
