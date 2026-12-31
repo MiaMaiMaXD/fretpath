@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FretNeck } from '@/components/path/FretNeck';
 import { LessonRow, SoonRow } from '@/components/path/LessonRow';
+import { PathDoneMotion } from '@/components/path/PathDoneMotion';
 import { getPath } from '@/lib/data/path';
+import { currentUser } from '@/lib/data/session';
 import { FRET_COUNT, layoutPath, sectionUnits } from '@/lib/path-frets';
 import { lockedNotice } from '@/lib/path-state';
 import { lessonsProgress, nextLesson } from '@/lib/stats';
@@ -12,7 +14,7 @@ export const metadata: Metadata = { title: 'เส้นทางเรียน
 
 export default async function PathPage({ searchParams }: { searchParams: Promise<{ locked?: string | string[] }> }) {
   const { locked } = await searchParams;
-  const path = await getPath();
+  const [path, user] = await Promise.all([getPath(), currentUser()]);
   if (!path) {
     return (
       <div className="fp-path">
@@ -51,6 +53,11 @@ export default async function PathPage({ searchParams }: { searchParams: Promise
       ) : null}
 
       <FretNeck slots={slots} units={units} currentId={next?.id ?? null} />
+      {/* lessons finished since this learner last saw /path get the check motion once (2026-12-31) */}
+      <PathDoneMotion
+        storageKey={`fp-path-done:${user?.id ?? 'anon'}:${path.course.slug}`}
+        completed={lessons.filter((l) => l.state === 'completed').map((l) => l.slug)}
+      />
 
       <div className="path-grid">
         <div className="lessons">

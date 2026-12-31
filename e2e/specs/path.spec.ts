@@ -1,6 +1,7 @@
 import { test, expect, MEMBER_STATE } from '../fixtures';
 import { PathPage } from '../pages/PathPage';
 import { COURSE_SLUGS, LESSON_COUNT, SECOND_LESSON } from '../utils/course';
+import { buildAnswers, lessonIdBySlug } from '../utils/quiz';
 
 test.use({ storageState: MEMBER_STATE });
 
@@ -53,4 +54,29 @@ test('TC-PATH-19 neck shows 22 frets with planned lessons as coming soon, and a 
   // the address stays /path (no #fret-7)
   expect(new URL(page.url()).hash).toBe('');
   expect(new URL(page.url()).pathname).toBe('/path');
+});
+
+test.describe('own member', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('TC-PATH-20 a lesson finished since the last visit gets the check motion once, the next lesson pops ready @regression', async ({ memberPage, memberDb, adminDb }) => {
+    // first visit on this device: only takes note
+    await memberPage.goto('/path');
+    await expect(memberPage.locator('.just-done')).toHaveCount(0);
+    const id = await lessonIdBySlug(adminDb, 'guitar-anatomy-tuning');
+    const res = await memberDb.rpc('submit_quiz', { p_lesson_id: id, p_answers: await buildAnswers(adminDb, id, 5) });
+    expect(res.error).toBeNull();
+    // coming back to /path (any way, not only with ออก) plays it
+    await memberPage.goto('/path');
+    const row = memberPage.getByTestId('lesson-card-guitar-anatomy-tuning');
+    await expect(row).toHaveClass(/just-done/);
+    await expect(memberPage.getByTestId('lesson-card-read-tab-chord-charts')).toHaveClass(/just-ready/);
+    await expect(row.locator('.no-check')).toHaveCount(1);
+    await expect(row).not.toHaveClass(/just-done/, { timeout: 5000 });
+    // and only once
+    await memberPage.reload();
+    await expect(memberPage.getByTestId('lesson-card-guitar-anatomy-tuning')).toBeVisible();
+    await memberPage.waitForTimeout(500);
+    await expect(memberPage.locator('.just-done')).toHaveCount(0);
+  });
 });

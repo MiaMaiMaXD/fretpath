@@ -35,7 +35,16 @@ export function LessonRow({ lesson, fret, current }: { lesson: PathLesson; fret:
   const body = (
     <>
       <span className="no" aria-hidden="true">
-        {fret + 1}
+        {/* the number, plus a check and a ring that only show in the "เรียนจบบท" motion (PathDoneMotion) */}
+        <b>{fret + 1}</b>
+        {lesson.state === 'completed' ? (
+          <>
+            <svg className="no-check" viewBox="0 0 24 24">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            <i className="no-ring" />
+          </>
+        ) : null}
       </span>
       <span className="row-main">
         <span className="row-title">
